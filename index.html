@@ -111,6 +111,16 @@ button.mini{padding:4px 9px;font-size:12px}
 .im-crop-wrap{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px;background:#fff;display:none}
 #imCropCanvas{display:block;max-width:100%;cursor:crosshair;border-radius:6px;user-select:none;touch-action:none}
 .im-crop-tip{font-size:12px;color:var(--muted);margin-top:6px}
+.ai-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ai-links button{font-size:12px;padding:5px 9px}
+.gen-meta{margin:0 0 16px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 14px;font-size:13px}
+.gen-meta summary{cursor:pointer;color:#5a4f45;font-weight:600}
+.gen-meta-body{margin-top:10px;display:grid;gap:10px}
+.meta-block{border-left:3px solid var(--line);padding-left:10px}
+.meta-block h4{margin:0 0 4px;font-size:12px;color:var(--muted);font-weight:700}
+.meta-block .mt{white-space:pre-wrap;line-height:1.8;color:#3d342d}
+.qc-line{font-size:12px;color:#6b5f53;line-height:1.8;margin-top:8px;white-space:pre-wrap}
+.qc-line .warn{color:#b0472a}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a2420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:900px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.reader{padding:20px 18px}#story{font-size:17px}}
@@ -147,7 +157,21 @@ button.mini{padding:4px 9px;font-size:12px}
       </select>
     </div>
     <div style="margin-top:8px;display:grid;gap:8px">
-      <button class="primary" id="btnPrompt">生成提示词并复制 → 贴给 GPT</button>
+      <button class="primary" id="btnPrompt">① 复制完整提示词（四步精写）</button>
+      <div class="row">
+        <button id="btnCopyWords">复制词表</button>
+        <button id="btnOpenDoubao">打开豆包</button>
+      </div>
+      <details>
+        <summary>打开其他 AI</summary>
+        <div class="ai-links" id="aiLinks">
+          <button data-ai-url="https://chat.deepseek.com/">DeepSeek</button>
+          <button data-ai-url="https://www.kimi.com/">Kimi</button>
+          <button data-ai-url="https://tongyi.aliyun.com/qianwen/">通义千问</button>
+          <button data-ai-url="https://chatgpt.com/">ChatGPT</button>
+          <button data-ai-url="https://gemini.google.com/">Gemini</button>
+        </div>
+      </details>
       <button id="btnApi">用 GPT API 直接生成</button>
     </div>
     <details>
@@ -170,6 +194,9 @@ button.mini{padding:4px 9px;font-size:12px}
       <button class="primary" id="btnRender">渲染成阅读视图</button>
       <button id="btnSample">看内置示例</button>
     </div>
+    <div style="margin-top:8px">
+      <button style="width:100%" id="btnClipboard">📋 从剪贴板导入生成结果</button>
+    </div>
   </section>
 </aside>
 <section class="reader">
@@ -177,11 +204,17 @@ button.mini{padding:4px 9px;font-size:12px}
     <button id="btnExport">导出 Markdown</button>
     <button id="btnNotebook">生词本 <span id="nbCount">(0)</span></button>
     <button class="primary" id="btnNext">下一章词表 →</button>
+    <button id="btnQcPrompt">复制质检重写提示词</button>
     <button class="ghost" id="btnClear">清空当前故事</button>
   </div>
   <div class="meta" id="storyMeta">左侧填好单词，点「生成提示词并复制」，或直接点「看内置示例」体验完整流程。</div>
+  <details class="gen-meta" id="genMeta" hidden>
+    <summary>生成过程与本章单词表（故事引擎 / 章节大纲 / 质检）</summary>
+    <div class="gen-meta-body" id="genMetaBody"></div>
+  </details>
   <div id="story"></div>
   <div class="chips" id="chips"></div>
+  <div class="qc-line" id="qcLine"></div>
   <div class="quiz" id="quiz"></div>
   <div class="notebook" id="notebook">
     <h3>生词本</h3>
@@ -405,7 +438,7 @@ button.mini{padding:4px 9px;font-size:12px}
     return out;
   }
 
-  function renderStory(text){
+  function renderStory(text, meta){
     var isNewChapter = text !== state.lastStoryText;
     renderWordsFromInput();
     if(isNewChapter){
@@ -420,13 +453,22 @@ button.mini{padding:4px 9px;font-size:12px}
     lines.forEach(function(raw){
       var line = raw.trim();
       if(!line){ return; }
-      if(!title && /^#\s+/.test(line)){ title = line.replace(/^#\s+/, ''); return; }
+      if(/^#{1,4}\s+/.test(line)){
+        var heading = line.replace(/^#{1,4}\s+/, '').replace(/^章节标题[:：]\s*/, '').replace(/^\*\*|\*\*$/g, '').trim();
+        if(!title && heading){ title = heading; return; }
+        if(/^(?:三、|四、|一、|二、)?(?:正文|本章单词表|单词表|质检与重写|故事引擎|章节大纲)/.test(heading)){ return; }
+        // 其他小标题按正文段落展示
+        htmlParts.push('<p><strong>' + escapeHtml(heading) + '</strong></p>');
+        return;
+      }
       if(!title && /^《.+》$/.test(line)){ title = line.replace(/^《|》$/g, ''); return; }
       htmlParts.push('<p>' + renderInline(line) + '</p>');
     });
     state.lastTitle = title || ('单词小说 · ' + $('genre').value);
     $('story').innerHTML = '<h2>' + escapeHtml(state.lastTitle) + '</h2>' + htmlParts.join('');
     updateMetaAndChips();
+    updateQcLine();
+    renderGenMeta(meta || null);
     buildAndRenderQuiz(text);
   }
 
@@ -635,6 +677,159 @@ button.mini{padding:4px 9px;font-size:12px}
 
   $('btnNext').addEventListener('click', nextChapter);
 
+  function parseGeneratedOutput(raw){
+    var lines = String(raw || '').replace(/\r/g, '').split('\n');
+    var sections = { engine: [], outline: [], body: [], qc: [], wordlist: [], pre: [] };
+    var cur = null, found = false;
+    function classify(line){
+      var t = line.trim();
+      if(!t || t.length > 46) return null;
+      var plain = t.replace(/^[#>*\-\s]+/, '').replace(/\*\*/g, '').replace(/^【|】$/g, '').trim();
+      plain = plain.replace(/^(?:[一二三四五六七八九十]+[、.．)）]|[0-9]+[、.．)）])\s*/, '');
+      if(/^(?:故事引擎|故事内核|故事设定)/.test(plain)) return 'engine';
+      if(/^(?:章节大纲|本章大纲|剧情大纲|大纲)/.test(plain)) return 'outline';
+      if(/^(?:正文|小说正文|章节正文)/.test(plain)) return 'body';
+      if(/^(?:质检|自检|质量检查|质检报告|自动质检|质检与重写|质量检查与重写)/.test(plain)) return 'qc';
+      if(/^(?:本章单词表|单词表|生词表)/.test(plain)) return 'wordlist';
+      return null;
+    }
+    lines.forEach(function(line){
+      var k = classify(line);
+      if(k){ cur = k; found = true; return; }
+      if(cur) sections[cur].push(line);
+      else sections.pre.push(line);
+    });
+    function joinText(arr){
+      return arr.join('\n').replace(/^\n+|\n+$/g, '').trim();
+    }
+    var meta = { engine: joinText(sections.engine), outline: joinText(sections.outline), qc: joinText(sections.qc), wordlist: joinText(sections.wordlist) };
+    var bodyArr = sections.body.slice();
+    if(!found || !joinText(bodyArr)){
+      var rawBody = lines.slice();
+      var cut = -1;
+      for(var i = 0; i < rawBody.length; i++){
+        if(/^\s*#{0,4}\s*\*{0,2}\s*(?:本章)?单词表\s*\*{0,2}\s*[:：]?\s*$/.test(rawBody[i])){ cut = i; break; }
+      }
+      if(cut >= 0){ meta.wordlist = joinText(rawBody.slice(cut + 1)); rawBody = rawBody.slice(0, cut); }
+      bodyArr = rawBody;
+    } else {
+      var preTitle = sections.pre.filter(function(l){ return /^#\s+/.test(l.trim()) || /^《.+》$/.test(l.trim()); });
+      if(preTitle.length && !bodyArr.some(function(l){ return /^#\s+/.test(l.trim()); })){
+        bodyArr = preTitle.concat([''], bodyArr);
+      }
+    }
+    return { body: joinText(bodyArr), meta: meta };
+  }
+
+  function importGeneratedText(raw){
+    raw = String(raw || '').trim();
+    if(!raw){ toast('还没有内容，先把 AI 生成的小说复制进来'); return; }
+    var parsed = parseGeneratedOutput(raw);
+    var body = parsed.body || raw;
+    $('storyInput').value = raw;
+    renderStory(body, parsed.meta);
+    toast('已解析标题、正文与本章单词表');
+  }
+
+  function renderGenMeta(meta){
+    var box = $('genMeta');
+    var body = $('genMetaBody');
+    if(!box || !body) return;
+    if(!meta){ box.hidden = true; body.innerHTML = ''; return; }
+    var blocks = [];
+    function add(t, text){
+      if(text && String(text).trim()){
+        blocks.push('<div class="meta-block"><h4>' + escapeHtml(t) + '</h4><div class="mt">' + escapeHtml(String(text).trim()) + '</div></div>');
+      }
+    }
+    add('① 故事引擎', meta.engine);
+    add('② 章节大纲', meta.outline);
+    add('④ 质检与重写', meta.qc);
+    add('本章单词表', meta.wordlist);
+    if(!blocks.length){ box.hidden = true; body.innerHTML = ''; return; }
+    body.innerHTML = blocks.join('');
+    box.hidden = false;
+  }
+
+  function checkStoryQuality(text){
+    var plain = String(text || '').replace(/\*\*/g, '');
+    var missing = [], low = [], occ = [];
+    state.targetWords.forEach(function(w){
+      var re = new RegExp('\\b' + escapeReg(w) + '\\b', 'gi');
+      var c = (plain.match(re) || []).length;
+      if(c === 0) missing.push(w);
+      else if(c < 2) low.push(w);
+      var m;
+      while((m = re.exec(plain)) !== null){ occ.push({ s: m.index, e: re.lastIndex }); }
+    });
+    occ.sort(function(a, b){ return a.s - b.s; });
+    var tight = 0;
+    for(var i = 1; i < occ.length; i++){
+      var gap = plain.slice(occ[i - 1].e, occ[i].s);
+      if(!/[。！？!?\n]/.test(gap)){
+        var compact = gap.replace(/[\s，,、；;：:""''“”‘’（）()—\-]/g, '');
+        if(compact.length < 4) tight++;
+      }
+    }
+    return { missing: missing, low: low, tight: tight };
+  }
+
+  function updateQcLine(){
+    var el = $('qcLine');
+    if(!el) return;
+    var text = state.lastStoryText || '';
+    if(!text){ el.innerHTML = ''; return; }
+    var qc = checkStoryQuality(text);
+    state.lastQc = qc;
+    var total = state.targetWords.length;
+    var hit = total - qc.missing.length;
+    var parts = ['本地质检：目标词出现 ' + hit + '/' + total];
+    if(qc.missing.length) parts.push('<span class="warn">未出现：' + escapeHtml(qc.missing.join('、')) + '</span>');
+    if(qc.low.length) parts.push('<span class="warn">仅出现 1 次：' + escapeHtml(qc.low.join('、')) + '</span>');
+    if(qc.tight > 0) parts.push('<span class="warn">疑似堆词 ' + qc.tight + ' 处</span>');
+    if(!qc.missing.length && !qc.low.length && qc.tight === 0) parts.push('<span style="color:#1f6f5c">全部通过（每词 ≥2 次，无相邻堆词）</span>');
+    el.innerHTML = parts.join(' · ');
+  }
+
+  function buildQcPrompt(){
+    if(!state.lastStoryText){ toast('还没有可质检的正文'); return ''; }
+    var qc = checkStoryQuality(state.lastStoryText);
+    var words = state.targetWords.map(function(w){
+      return '- ' + w + (state.wordMap[w] ? '（' + state.wordMap[w] + '）' : '');
+    }).join('\n');
+    var p = [];
+    p.push('下面是一章已经生成的中文单词小说。请你作为质检编辑，只做「质检 + 局部重写」：不要重写无关段落，不要改变剧情走向、人物设定和已经正确的句子。');
+    p.push('');
+    p.push('【目标词】');
+    p.push(words);
+    p.push('');
+    p.push('【本地质检发现】');
+    if(qc.missing.length) p.push('- 未出现：' + qc.missing.join('、'));
+    if(qc.low.length) p.push('- 只出现 1 次：' + qc.low.join('、'));
+    if(qc.tight) p.push('- 疑似相邻堆词：' + qc.tight + ' 处');
+    if(!qc.missing.length && !qc.low.length && !qc.tight) p.push('- 词频与间隔初步通过；请重点检查上下文是否能猜词、目标词是否服务剧情因果，以及剧情硬规则是否满足。');
+    p.push('');
+    p.push('【修订要求】');
+    p.push('1. 每个目标词在修订后的正文中至少出现 2 次、最多出现 4 次，词形不得改动；');
+    p.push('2. 只重写有问题的句子或段落，其余段落原样保留；');
+    p.push('3. 必须满足：开头三句内出现危机/秘密/误会/强烈欲望；主角有明确目标；至少一次阻碍；至少一次情绪或信息反转；结尾留下具体的新问题或危险；');
+    p.push('4. 目标词必须参与动作、对话、心理或因果；');
+    p.push('5. 输出格式：先输出「四、质检与重写」说明改了哪些段落，再输出「三、正文」为修订后的完整章节（目标词用 **双星号** 包裹），最后附「## 本章单词表」。');
+    p.push('');
+    p.push('【原章节】');
+    p.push(state.lastStoryText);
+    return p.join('\n');
+  }
+
+  var GENRE_GUIDE = {
+    '现言甜宠': '高甜、暧昧、偏爱、误会、关系升级，可加入情敌或秘密；甜要落到具体的偏爱行动上，误会不能降智。',
+    '古言权谋': '至少三方势力、利益冲突、物证、背叛，并安排两次信息反转；每次反转都要有前面埋下的细节支撑。',
+    '悬疑推理': '异常事件、多个嫌疑人、真线索、假线索、可回溯的关键线索；关键线索要在前文出现过，结局不能靠偶然。',
+    '校园青春': '成长目标、友情或暗恋、竞争、误会、情绪爆发；冲突来自真实校园处境。',
+    '西幻冒险': '明确世界规则、任务、限制、损失、敌人和新真相；能力有代价，胜利需要付出代价。',
+    '科幻末世': '明确世界规则、任务、限制、损失、敌人和新真相；科技或环境规则不能随意变动。'
+  };
+
   function buildPrompt(){
     renderWordsFromInput();
     if(!state.targetWords.length){ toast('请先在第 1 步填入英语单词'); return ''; }
@@ -652,9 +847,17 @@ button.mini{padding:4px 9px;font-size:12px}
     p.push('');
     p.push('【基本设定】');
     p.push('- 题材：' + genre);
-    p.push('- 主角与冲突：自拟，开头三句内出现明确危机、秘密、误会或强烈欲望');
+    p.push('- 题材硬要求：' + (GENRE_GUIDE[genre] || '情节紧凑、冲突清晰、人物动机可信。'));
     p.push('- 篇幅：约 ' + len + ' 字，每段 2–4 句');
     p.push('- 读者英语水平：中等（约四六级/考研基础），能读懂中文剧情');
+    p.push('');
+    p.push('【剧情硬规则（所有题材必须满足）】');
+    p.push('1. 开头三句内出现危机、秘密、误会或强烈欲望；');
+    p.push('2. 主角有明确目标；');
+    p.push('3. 本章至少一次阻碍；');
+    p.push('4. 本章至少一次情绪或信息反转；');
+    p.push('5. 结尾留下具体的新问题、秘密、证据或危险，不要解决全部主线；');
+    p.push('6. 目标词必须参与动作、对话、心理或因果，不能只当装饰。');
     p.push('');
     p.push('【语言规则】');
     p.push('1. 以中文叙事为主，目标英文单词直接嵌入中文句子，词形保持给定拼写，不得改动。');
@@ -663,40 +866,48 @@ button.mini{padding:4px 9px;font-size:12px}
     p.push('4. 不要为了塞词而让人物突然解释词义；除目标词外尽量少用其他英文。');
     p.push('5. 目标词不要连续堆叠，相邻两个目标词之间至少间隔 1 句；同一个目标词不要在同一段重复。');
     p.push('');
-    p.push('【剧情规则】');
-    p.push('1. 主角有清晰的目标，本章至少遭遇一次阻碍，并有一次情绪转折。');
-    p.push('2. 目标词必须参与剧情因果（推动动作、冲突、情绪或结果），不是装饰。');
-    p.push('3. 结尾留下一个具体的新问题、秘密、证据或危险，但不要解决全部主线。');
-    p.push('');
     p.push('【词频规则】');
     p.push('1. 每个目标词在正文中至少出现 2 次、最多 4 次；不得遗漏，也不得添加目标词表之外的变形词。');
     p.push('2. 每个目标词至少一次出现在对话或人物心理中。');
     p.push('3. 同一目标词的两次出现之间，尽量间隔至少 150 个中文字符；所有目标词均匀分布，不集中在开头或结尾。');
     p.push('4. 不机械按“每 2–3 句一个词”执行；以每 150–250 字出现 2–4 个目标词的密度自然安排。');
     p.push('');
-    p.push('【输出格式】');
-    p.push('第一行：# 章节标题：XXXX');
-    p.push('然后输出正文，每段 2–4 句；正文中的所有目标词用 **双星号** 包裹；正文前不要加创作说明。');
-    p.push('正文结束后输出：');
+    p.push('【四步创作法（不要跳过任何一步）】');
+    p.push('第一步 故事引擎：确定主角的欲望、恐惧、秘密、反派/对立面、核心冲突。');
+    p.push('第二步 章节大纲：开头危机、中段反转、情绪爆发、结尾钩子。');
+    p.push('第三步 正文：按大纲写作并自然嵌入目标词。');
+    p.push('第四步 自动质检与局部重写：逐条检查剧情硬规则、词频、词形、堆词与上下文猜词线索；发现问题的段落只重写该段，其余保留，然后复核词频。');
+    p.push('');
+    p.push('【输出格式】依次输出以下四部分，每部分用对应标题开头：');
+    p.push('一、故事引擎');
+    p.push('（3–5 行要点：欲望 / 恐惧 / 秘密 / 反派 / 核心冲突）');
+    p.push('二、章节大纲');
+    p.push('（3–5 行要点：开头危机 / 中段反转 / 情绪爆发 / 结尾钩子）');
+    p.push('三、正文');
+    p.push('# 章节标题：XXXX');
+    p.push('（正文段落，每段 2–4 句；所有目标词用 **双星号** 包裹）');
+    p.push('四、质检与重写');
+    p.push('（逐条检查结果；如有问题，说明重写了哪些段落；如无问题写“全部通过”）');
+    p.push('');
+    p.push('在「正文」的最后另起一段输出：');
     p.push('## 本章单词表');
     p.push('按目标词原列表顺序，每词一行，列出该词在正文中的两句完整原句。');
-    p.push('');
-    p.push('【生成前的内部检查】');
-    p.push('写作前先在内部建立：A. 每个目标词对应的剧情功能；B. 首次出现位置；C. 第二次出现位置；D. 目标词间隔与最终词频。不要输出这份规划，只输出最终章节。');
     return p.join('\n');
   }
 
-  function copyText(s){
+  function copyText(s, okMsg){
+    var m = okMsg || '提示词已复制，去贴给 GPT 吧';
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(s).then(function(){ toast('提示词已复制，去贴给 GPT 吧'); }, function(){ fallbackCopy(s); });
-    } else { fallbackCopy(s); }
+      navigator.clipboard.writeText(s).then(function(){ toast(m); }, function(){ fallbackCopy(s, m); });
+    } else { fallbackCopy(s, m); }
   }
-  function fallbackCopy(s){
+  function fallbackCopy(s, m){
+    var msg = m || '提示词已复制，去贴给 GPT 吧';
     var ta = $('promptOut');
     ta.style.display = 'block';
     ta.value = s;
     ta.select();
-    try { document.execCommand('copy'); toast('提示词已复制，去贴给 GPT 吧'); }
+    try { document.execCommand('copy'); toast(msg); }
     catch(e){ toast('已显示提示词，请手动全选复制'); }
   }
 
@@ -763,9 +974,8 @@ button.mini{padding:4px 9px;font-size:12px}
     }).then(function(j){
       var content = j.content || (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
       if(!content) throw new Error('返回里没有内容');
-      $('storyInput').value = content;
-      renderStory(content);
-      toast('生成完成，已渲染');
+      importGeneratedText(content);
+      toast('生成完成，已解析并渲染');
     }).catch(function(err){
       toast('调用失败：' + err.message + '（可改用复制提示词）');
     }).then(function(){
@@ -776,7 +986,7 @@ button.mini{padding:4px 9px;font-size:12px}
   $('btnRender').addEventListener('click', function(){
     var text = $('storyInput').value.trim();
     if(!text){ toast('先把小说内容贴进第 3 步的输入框'); return; }
-    renderStory(text);
+    importGeneratedText(text);
   });
 
   $('btnSample').addEventListener('click', function(){
@@ -1541,6 +1751,41 @@ button.mini{padding:4px 9px;font-size:12px}
     renderWordsFromInput();
     closeImport();
     toast('已加入 ' + validChosen.length + ' 个词，本章使用前 ' + use.length + ' 个');
+  });
+
+  $('btnCopyWords').addEventListener('click', function(){
+    var v = $('wordsInput').value.trim();
+    if(!v){ toast('词表是空的'); return; }
+    copyText(v, '词表已复制');
+  });
+  $('btnOpenDoubao').addEventListener('click', function(){
+    window.open('https://www.doubao.com/chat/', '_blank', 'noopener');
+  });
+  $('aiLinks').addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('button[data-ai-url]') : null;
+    if(btn) window.open(btn.getAttribute('data-ai-url'), '_blank', 'noopener');
+  });
+  $('btnClipboard').addEventListener('click', function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(!t || !t.trim()){ toast('剪贴板是空的，先去 AI 平台复制生成结果'); return; }
+        importGeneratedText(t);
+        toast('已从剪贴板导入并解析');
+      }, function(){
+        toast('浏览器拦截了剪贴板读取：点一下下方文本框，按 Ctrl+V 粘贴，再点「渲染成阅读视图」');
+        $('storyInput').focus();
+      });
+    } else {
+      toast('当前浏览器不支持读取剪贴板：请手动粘贴到下方文本框');
+      $('storyInput').focus();
+    }
+  });
+  $('btnQcPrompt').addEventListener('click', function(){
+    var p = buildQcPrompt();
+    if(!p) return;
+    $('promptOut').style.display = 'block';
+    $('promptOut').value = p;
+    copyText(p, '质检重写提示词已复制，去发给 AI');
   });
 
   function init(){
