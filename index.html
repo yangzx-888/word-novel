@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单词小说机 · 把英语单词写进小说里</title>
+<style>
+:root{--paper:#fbf7ee;--ink:#2a2420;--muted:#8a7f74;--line:#e6dccb;--accent:#c4552d;--accent2:#1f6f5c;--card:#fffdf8;}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+header{display:flex;align-items:baseline;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px;letter-spacing:1px;font-family:Georgia,"Noto Serif SC",serif}
+header .sub{color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:380px 1fr;min-height:calc(100vh - 61px)}
+aside{border-right:1px solid var(--line);padding:18px;overflow:auto;background:#fdfaf3}
+section.block{margin-bottom:20px}
+section.block>label{display:block;font-size:13px;font-weight:700;color:#5a4f45;margin-bottom:6px}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;line-height:1.6;background:#fff;resize:vertical;font-family:inherit;color:var(--ink)}
+#wordsInput{height:220px}
+#storyInput{height:150px}
+select,input[type=text],input[type=password]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s}
+button:hover{border-color:#c9bda9;background:#faf4e8}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#b54a25}
+button.ghost{background:transparent}
+button:disabled{opacity:.5;cursor:default}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}
+details{margin-top:10px;font-size:13px}
+details summary{cursor:pointer;color:var(--muted)}
+details .inner{margin-top:8px;display:grid;gap:6px}
+#promptOut{height:130px;margin-top:8px;display:none}
+.reader{padding:26px 40px;max-width:900px;width:100%;margin:0 auto}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.meta{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.8}
+#story{font-family:Georgia,"Noto Serif SC","Songti SC",serif;font-size:18px;line-height:2.05;letter-spacing:.2px}
+#story h2{font-size:24px;margin:0 0 18px;text-align:center;font-weight:700}
+#story p{margin:0 0 16px;text-indent:2em}
+#story strong{font-weight:700}
+.w{cursor:pointer;border-bottom:2px solid #e3b9a5;padding:0 1px;border-radius:2px;transition:.15s;background:rgba(196,85,45,.06)}
+.w:hover{background:rgba(196,85,45,.18)}
+.w.known{background:rgba(31,111,92,.10);border-color:#9cc7bb}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;padding-top:14px;border-top:1px dashed var(--line)}
+.chip{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:#6b5f53}
+.chip.hit{border-color:#a9cdc2;color:#1f6f5c;background:#f0f8f5}
+.chip.miss{opacity:.55}
+.pop{position:fixed;z-index:50;width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px rgba(60,40,20,.18);padding:14px 14px 12px;display:none}
+.pop.show{display:block}
+.pop .pw{font-family:Georgia,serif;font-size:20px;font-weight:700}
+.pop .pm{font-size:13px;color:#5a4f45;margin:4px 0 8px}
+.pop .pe{font-size:12px;color:var(--muted);line-height:1.6;border-left:3px solid var(--line);padding-left:8px;margin-bottom:10px}
+.pop .pbtns{display:flex;gap:6px}
+.pop .pbtns button{flex:1;padding:6px}
+.notebook{margin-top:26px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px;display:none}
+.notebook.show{display:block}
+.notebook h3{margin:0 0 10px;font-size:15px}
+.nb-item{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.nb-item:last-child{border-bottom:0}
+.nb-item .nbw{font-family:Georgia,serif;font-weight:700;min-width:90px}
+.nb-item .nbm{flex:1;color:#5a4f45}
+.nb-item button{padding:2px 8px;font-size:12px}
+.empty{color:var(--muted);font-size:13px}
+.quiz{margin-top:24px;border-top:1px dashed var(--line);padding-top:16px;display:none}
+.quiz.show{display:block}
+.quiz-head{font-size:15px;font-weight:700;margin-bottom:4px}
+.quiz-sub{font-size:12px;color:var(--muted);font-weight:400}
+.q{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;margin-top:10px}
+.q-title{font-size:12px;color:var(--muted);margin-bottom:6px}
+.q-sentence{font-size:15px;line-height:1.8;margin-bottom:8px;font-family:Georgia,"Noto Serif SC",serif}
+.q-opts{display:grid;gap:6px;grid-template-columns:1fr 1fr}
+.q-opt{text-align:left;padding:7px 10px;font-size:13px}
+.q-opt.ok{background:#eef8f4;border-color:#8cc2b4;color:#1f6f5c}
+.q-opt.bad{background:#fbf0ec;border-color:#dcae9c;color:#a5482a}
+.q-opt:disabled{cursor:default}
+.q-feedback{font-size:12px;margin-top:8px;color:var(--muted);min-height:16px}
+.quiz-summary{font-size:13px;margin-top:12px;line-height:1.8;color:#5a4f45}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a2420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:900px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.reader{padding:20px 18px}#story{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>单词小说机</h1>
+  <span class="sub">把要背的英语单词，写进一篇追着看的小说里</span>
+</header>
+<main>
+<aside>
+  <section class="block">
+    <label for="wordsInput">1 · 目标单词（每行一个：word 中文释义）</label>
+    <textarea id="wordsInput" spellcheck="false"></textarea>
+    <div class="hint">中文释义可省略。每章 8–16 个词最好；AI 写完后自动高亮、查词、出小测，并算出下一章该复习哪些词。</div>
+  </section>
+  <section class="block">
+    <label>2 · 生成小说</label>
+    <div class="row">
+      <select id="genre">
+        <option>现言甜宠</option>
+        <option>古言权谋</option>
+        <option>悬疑推理</option>
+        <option>校园青春</option>
+        <option>西幻冒险</option>
+        <option>科幻末世</option>
+      </select>
+      <select id="length">
+        <option value="800">短篇 · 约800字</option>
+        <option value="1500" selected>中篇 · 约1500字</option>
+        <option value="2500">长篇 · 约2500字</option>
+      </select>
+    </div>
+    <div style="margin-top:8px;display:grid;gap:8px">
+      <button class="primary" id="btnPrompt">生成提示词并复制 → 贴给 GPT</button>
+      <button id="btnApi">用 GPT API 直接生成</button>
+    </div>
+    <details>
+      <summary>高级：GPT API 设置（默认走本地代理）</summary>
+      <div class="inner">
+        <div class="hint" id="apiStatus" style="margin-top:0">本地代理：未检测（用 node server.mjs 启动后访问本页即可自动检测）。</div>
+        <input type="text" id="apiUrl" placeholder="留空 = 本地代理 /api/generate；也可填外部接口地址直连">
+        <input type="password" id="apiKey" placeholder="直连时才需要：API Key（只存本机浏览器）">
+        <input type="text" id="apiModel" placeholder="可选：模型名（默认用 config.json / 环境变量里的模型）">
+        <div class="hint">推荐：把 config.example.json 复制为 config.json 填 apiKey，双击「启动.bat」，打开 http://127.0.0.1:8787 。本地代理不受浏览器跨域限制，Key 也不暴露在页面里。</div>
+      </div>
+    </details>
+    <textarea id="promptOut" readonly></textarea>
+    <div class="hint">没有 API 也能用：点「生成提示词并复制」，发给 GPT / 豆包 / Kimi，把它写出的小说贴到下面第 3 步。</div>
+  </section>
+  <section class="block">
+    <label for="storyInput">3 · 把生成的小说贴回来</label>
+    <textarea id="storyInput" spellcheck="false" placeholder="把 AI 写的章节粘贴到这里，然后点「渲染成阅读视图」。"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="btnRender">渲染成阅读视图</button>
+      <button id="btnSample">看内置示例</button>
+    </div>
+  </section>
+</aside>
+<section class="reader">
+  <div class="toolbar">
+    <button id="btnExport">导出 Markdown</button>
+    <button id="btnNotebook">生词本 <span id="nbCount">(0)</span></button>
+    <button class="primary" id="btnNext">下一章词表 →</button>
+    <button class="ghost" id="btnClear">清空当前故事</button>
+  </div>
+  <div class="meta" id="storyMeta">左侧填好单词，点「生成提示词并复制」，或直接点「看内置示例」体验完整流程。</div>
+  <div id="story"></div>
+  <div class="chips" id="chips"></div>
+  <div class="quiz" id="quiz"></div>
+  <div class="notebook" id="notebook">
+    <h3>生词本</h3>
+    <div id="nbList"></div>
+  </div>
+</section>
+</main>
+<div class="pop" id="wordPop">
+  <div class="pw" id="popWord"></div>
+  <div class="pm" id="popMeaning"></div>
+  <div class="pe" id="popExample"></div>
+  <div class="pbtns">
+    <button id="popSpeak">🔊 朗读</button>
+    <button id="popSave">加入生词本</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+
+  var SAMPLE_WORDS = [
+    'ambition n. 抱负；野心',
+    'abandon v. 放弃；抛弃',
+    'hesitate v. 犹豫',
+    'promise v. 承诺',
+    'betray v. 背叛',
+    'whisper v. 低语',
+    'forgive v. 原谅',
+    'ruin v. 毁掉',
+    'tremble v. 发抖',
+    'disguise v. 伪装',
+    'courage n. 勇气',
+    'confess v. 坦白',
+    'fate n. 命运',
+    'relief n. 宽慰',
+    'vain adj. 徒劳的',
+    'glimpse n. 一瞥'
+  ];
+
+  var SAMPLE_STORY = [
+    '# 雨夜便利店',
+    '',
+    '凌晨一点，雨把整条街洗得发亮。林晚站在便利店门口，手里那封辞职信已经被攥得发皱。她曾把这座城市当作自己全部的 **ambition**，如今却只想 **abandon** 一切，买一张最早的车票回老家。',
+    '',
+    '“真的要走了？”身后传来熟悉的声音。她回过头，看见周沉靠在货架旁，手里拿着一罐没开的咖啡。',
+    '',
+    '她 **hesitate** 了一下，没有回答。三年前他们在同一家公司实习，他曾 **promise** 要陪她一起走到最后。可后来，关于项目的谣言像野火一样蔓延，她认定是他 **betray** 了自己。她甚至觉得，这三年的怨恨并不 **vain**——它至少让她有理由离开。',
+    '',
+    '“那件事……”周沉放低声音，几乎是一句 **whisper**，“我没有做过。”',
+    '',
+    '林晚笑了一下，笑意却没有到眼底。“你说这些，是想让我 **forgive** 你？”',
+    '',
+    '“不。”他摇头，“我只是不想你带着误会离开。”他从口袋里掏出一个 U 盘，“这里是当时的全部原始记录。你看了就会知道，真正想 **ruin** 你职业生涯的人是谁。”',
+    '',
+    '雨声忽然变得很远。她盯着那个 U 盘，指尖微微 **tremble**。原来这么久以来，她只看见了一个 **disguise** 过的真相。她以为自己有足够的 **courage** 去恨一个人，却没勇气承认，她一直在等一个解释。',
+    '',
+    '“你为什么不早说？”',
+    '',
+    '“因为我说了，你不会信。”他看着她，“你只会觉得，那是我又一次在狡辩。”',
+    '',
+    '林晚低下头。那些被她反复回放的片段，忽然长出了另一层意思。她不敢 **confess**，自己其实早就不恨他了；她只是怕，怕自己当年的判断荒唐得可笑。',
+    '',
+    '她接过 U 盘，像接住一个 **fate** 送来的转折。门外的雨小了些，风把她额前的碎发吹开。临走前，她最后 **glimpse** 了一眼他的侧脸——他站在原地，像三年前一样，隔着灯和雨，安静地看着她。',
+    '',
+    '心里那块绷了很久的石头，终于松开一点。一种难以言说的 **relief** 涌上来，连那些空了很久的地方，似乎也开始被什么东西重新填满。',
+    '',
+    '也许一切都还来得及。'
+  ].join('\n');
+
+  var STORE_WORDS = 'wn_words_v1',
+      STORE_API = 'wn_api_v1',
+      STORE_NB = 'wn_notebook_v1',
+      STORE_LEX = 'wn_lexicon_v1',
+      STORE_CH = 'wn_chapter_v1';
+
+  var state = {
+    wordMap: {},
+    targetWords: [],
+    lastStoryText: '',
+    lastTitle: '',
+    notebook: [],
+    popWord: '',
+    lexicon: {},
+    chapter: 0,
+    quizQuestions: [],
+    quizAnswered: {},
+    proxyReady: null
+  };
+
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  function parseWords(text){
+    var map = {}, list = [];
+    text.split(/\r?\n/).forEach(function(line){
+      line = line.trim().replace(/^[\d]+[\.、\)]\s*/, '');
+      if(!line) return;
+      var m = line.match(/^([A-Za-z][A-Za-z'\- ]*?)\s*(?:[\t ,，:：\-—]+\s*)(.*)$/);
+      var word, meaning;
+      if(m && /^[A-Za-z][A-Za-z'\-]*(?:\s+[A-Za-z][A-Za-z'\-]*)?$/.test(m[1].trim()) && m[2]){
+        word = m[1].trim().toLowerCase();
+        meaning = m[2].trim();
+      } else {
+        var parts = line.split(/\s+/);
+        word = parts.shift().toLowerCase();
+        meaning = parts.join(' ').trim();
+      }
+      if(!/^[a-z][a-z'\- ]*$/.test(word)) return;
+      if(!map[word]) list.push(word);
+      map[word] = meaning || map[word] || '';
+    });
+    return { map: map, list: list };
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function escapeReg(s){ return s.replace(/[.*+?^$()|[\]\\]/g, '\\$&'); }
+
+  function highlightWords(text){
+    if(!state.targetWords.length) return text;
+    var words = state.targetWords.slice().sort(function(a,b){ return b.length - a.length; });
+    var re = new RegExp('\\b(' + words.map(escapeReg).join('|') + ')\\b', 'gi');
+    return text.replace(re, function(m){ return '<span class="w" data-w="' + m.toLowerCase() + '">' + m + '</span>'; });
+  }
+
+  function renderInline(text){
+    var esc = escapeHtml(text);
+    var parts = esc.split(/\*\*(.+?)\*\*/g);
+    var out = '';
+    for(var i=0;i<parts.length;i++){
+      if(i % 2 === 1){ out += '<strong>' + highlightWords(parts[i]) + '</strong>'; }
+      else { out += highlightWords(parts[i]); }
+    }
+    return out;
+  }
+
+  function renderStory(text){
+    var isNewChapter = text !== state.lastStoryText;
+    renderWordsFromInput();
+    if(isNewChapter){
+      state.chapter += 1;
+      saveLexicon();
+    }
+    state.lastStoryText = text;
+    markWordsSeen(text);
+    var lines = text.split(/\r?\n/);
+    var title = '';
+    var htmlParts = [];
+    lines.forEach(function(raw){
+      var line = raw.trim();
+      if(!line){ return; }
+      if(!title && /^#\s+/.test(line)){ title = line.replace(/^#\s+/, ''); return; }
+      if(!title && /^《.+》$/.test(line)){ title = line.replace(/^《|》$/g, ''); return; }
+      htmlParts.push('<p>' + renderInline(line) + '</p>');
+    });
+    state.lastTitle = title || ('单词小说 · ' + $('genre').value);
+    $('story').innerHTML = '<h2>' + escapeHtml(state.lastTitle) + '</h2>' + htmlParts.join('');
+    updateMetaAndChips();
+    buildAndRenderQuiz(text);
+  }
+
+  function countWord(text, word){
+    var re = new RegExp('\\b' + escapeReg(word) + '\\b', 'gi');
+    var m = text.match(re);
+    return m ? m.length : 0;
+  }
+
+  function updateMetaAndChips(){
+    var text = state.lastStoryText || '';
+    var hit = 0, total = state.targetWords.length;
+    var chips = '';
+    state.targetWords.forEach(function(w){
+      var c = countWord(text, w);
+      if(c > 0) hit++;
+      chips += '<span class="chip ' + (c > 0 ? 'hit' : 'miss') + '" data-chip="' + escapeHtml(w) + '">' + escapeHtml(w) + ' ×' + c + '</span>';
+    });
+    $('chips').innerHTML = chips;
+    var chars = text.replace(/\s/g, '').length;
+    $('storyMeta').textContent = '共 ' + chars + ' 字 · 目标词命中 ' + hit + '/' + total + '（点击正文里的英文词可查释义、听发音、加入生词本）';
+  }
+
+  function renderWordsFromInput(){
+    var parsed = parseWords($('wordsInput').value);
+    state.wordMap = parsed.map;
+    state.targetWords = parsed.list;
+    if(state.lexicon) syncInputToLexicon(parsed);
+  }
+
+  function loadLexicon(){
+    try { state.lexicon = JSON.parse(localStorage.getItem(STORE_LEX) || '{}') || {}; } catch(e){ state.lexicon = {}; }
+    try { state.chapter = parseInt(localStorage.getItem(STORE_CH) || '0', 10) || 0; } catch(e){ state.chapter = 0; }
+  }
+
+  function saveLexicon(){
+    try {
+      localStorage.setItem(STORE_LEX, JSON.stringify(state.lexicon));
+      localStorage.setItem(STORE_CH, String(state.chapter));
+    } catch(e){}
+  }
+
+  function syncInputToLexicon(parsed){
+    var changed = false;
+    parsed.list.forEach(function(w){
+      if(!state.lexicon[w]){
+        state.lexicon[w] = { word: w, meaning: parsed.map[w] || '', status: 'new', seen: 0, clicks: 0, correct: 0, wrong: 0, lastChapter: 0 };
+        changed = true;
+      } else if(parsed.map[w] && !state.lexicon[w].meaning){
+        state.lexicon[w].meaning = parsed.map[w]; changed = true;
+      }
+    });
+    if(changed) saveLexicon();
+  }
+
+  function markWordsSeen(text){
+    var changed = false;
+    state.targetWords.forEach(function(w){
+      if(countWord(text, w) > 0 && state.lexicon[w]){
+        var e = state.lexicon[w];
+        if(e.lastChapter !== state.chapter){
+          e.seen += 1; e.lastChapter = state.chapter;
+          if(e.status === 'new') e.status = 'learning';
+          changed = true;
+        }
+      }
+    });
+    if(changed) saveLexicon();
+  }
+
+  function shuffleArr(a){
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function buildAndRenderQuiz(text){
+    var box = $('quiz');
+    state.quizQuestions = [];
+    state.quizAnswered = {};
+    var words = state.targetWords.filter(function(w){ return state.wordMap[w] && countWord(text, w) > 0; });
+    if(!words.length){ box.classList.remove('show'); box.innerHTML = ''; return; }
+    var sentences = text.split(/(?<=[。！？…”])\s*/).map(function(s){ return s.replace(/\*\*/g, '').trim(); }).filter(Boolean);
+    var pool = shuffleArr(words.slice()).slice(0, 4);
+    var allMeanings = [];
+    Object.keys(state.wordMap).forEach(function(w){
+      if(state.wordMap[w] && allMeanings.indexOf(state.wordMap[w]) < 0) allMeanings.push(state.wordMap[w]);
+    });
+    var qs = [];
+    pool.forEach(function(w, idx){
+      var meaning = state.wordMap[w];
+      var sent = '';
+      for(var i = 0; i < sentences.length; i++){
+        if(new RegExp('\\b' + escapeReg(w) + '\\b', 'i').test(sentences[i])){ sent = sentences[i]; break; }
+      }
+      if(!sent) return;
+      var useMeaningType = idx % 2 === 0 && allMeanings.length >= 2;
+      if(useMeaningType){
+        var distract = shuffleArr(allMeanings.filter(function(m){ return m !== meaning; })).slice(0, 3);
+        var opts = shuffleArr([{ text: meaning, correct: true }].concat(distract.map(function(m){ return { text: m, correct: false }; })));
+        qs.push({ word: w, meaning: meaning, kind: '情境选义', sentence: sent, options: opts });
+      } else {
+        var others = shuffleArr(state.targetWords.filter(function(x){ return x !== w && state.wordMap[x]; })).slice(0, 3);
+        var wopts = shuffleArr([{ text: w, correct: true }].concat(others.map(function(x){ return { text: x, correct: false }; })));
+        var cloze = sent.replace(new RegExp('\\b' + escapeReg(w) + '\\b', 'gi'), '______');
+        qs.push({ word: w, meaning: meaning, kind: '看义选词', sentence: '（' + meaning + '）' + cloze, options: wopts });
+      }
+    });
+    state.quizQuestions = qs;
+    if(!qs.length){ box.classList.remove('show'); box.innerHTML = ''; return; }
+    var h = '<div class="quiz-head">本章小测 <span class="quiz-sub">' + qs.length + ' 题 · 约 1 分钟 · 答完自动记录薄弱词</span></div>';
+    qs.forEach(function(q, i){
+      h += '<div class="q" data-qi="' + i + '">';
+      h += '<div class="q-title">' + (i + 1) + ' / ' + qs.length + ' · ' + q.kind + '</div>';
+      h += '<div class="q-sentence">' + escapeHtml(q.sentence) + '</div>';
+      h += '<div class="q-opts">';
+      q.options.forEach(function(o, oi){
+        h += '<button class="q-opt" data-opt="' + oi + '">' + escapeHtml(o.text) + '</button>';
+      });
+      h += '</div><div class="q-feedback"></div></div>';
+    });
+    h += '<div class="quiz-summary" id="quizSummary"></div>';
+    box.innerHTML = h;
+    box.classList.add('show');
+  }
+
+  function recordQuizResult(word, ok){
+    var e = state.lexicon[word];
+    if(!e) return;
+    if(ok){
+      e.correct = (e.correct || 0) + 1;
+      if(e.wrong === 0 && e.correct >= 2) e.status = 'stable';
+      else if(e.status !== 'stable') e.status = 'familiar';
+    } else {
+      e.wrong = (e.wrong || 0) + 1;
+      e.status = 'weak';
+    }
+    saveLexicon();
+  }
+
+  $('quiz').addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.q-opt') : null;
+    if(!btn) return;
+    var qEl = btn.closest('.q');
+    if(!qEl) return;
+    var qi = parseInt(qEl.getAttribute('data-qi'), 10);
+    var q = state.quizQuestions[qi];
+    if(!q || state.quizAnswered[qi]) return;
+    var oi = parseInt(btn.getAttribute('data-opt'), 10);
+    state.quizAnswered[qi] = true;
+    var ok = q.options[oi].correct;
+    recordQuizResult(q.word, ok);
+    var btns = qEl.querySelectorAll('.q-opt');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].disabled = true;
+      if(btns[i].getAttribute('data-opt') === String(oi)) btns[i].classList.add(ok ? 'ok' : 'bad');
+    }
+    qEl.querySelector('.q-feedback').textContent = ok ? ('✓ 正确 · ' + q.word + '：' + q.meaning) : ('✗ 正确答案：' + (q.kind === '情境选义' ? q.meaning : q.word));
+    var total = state.quizQuestions.length;
+    var done = Object.keys(state.quizAnswered).length;
+    if(done >= total){
+      var st = 0, wk = 0;
+      state.quizQuestions.forEach(function(x){
+        var en = state.lexicon[x.word];
+        if(en){ if(en.status === 'stable') st++; if(en.status === 'weak') wk++; }
+      });
+      $('quizSummary').textContent = '本章 ' + state.targetWords.length + ' 个词：已稳定 ' + st + ' 个，薄弱 ' + wk + ' 个。薄弱词会在下一章优先出现，点上方「下一章词表 →」安排。';
+    }
+  });
+
+  function nextChapter(){
+    var entries = Object.keys(state.lexicon).map(function(k){ return state.lexicon[k]; });
+    function interval(e){ return e.status === 'stable' ? 5 : (e.status === 'familiar' ? 3 : 1); }
+    var nextCh = state.chapter + 1;
+    var weak = entries.filter(function(e){ return e.wrong > 0; }).sort(function(a, b){ return b.wrong - a.wrong; });
+    var due = entries.filter(function(e){ return e.seen > 0 && !(e.wrong > 0) && (nextCh - e.lastChapter) >= interval(e); }).sort(function(a, b){ return a.lastChapter - b.lastChapter; });
+    var fresh = entries.filter(function(e){ return e.seen === 0; });
+    var familiar = entries.filter(function(e){ return e.seen > 0 && !(e.wrong > 0) && (nextCh - e.lastChapter) < interval(e); }).sort(function(a, b){ return a.lastChapter - b.lastChapter; });
+    var chosen = [], used = {};
+    function take(list, n, tag){
+      for(var i = 0; i < list.length && n > 0; i++){
+        if(!used[list[i].word]){ used[list[i].word] = tag; chosen.push(list[i]); n--; }
+      }
+    }
+    take(weak, 5, '薄弱');
+    take(due, 3, '到期');
+    take(fresh, 4, '新词');
+    take(familiar, 12 - chosen.length, '熟悉');
+    take(entries, 12 - chosen.length, '补充');
+    chosen = chosen.slice(0, 12);
+    if(!chosen.length){ toast('没有可安排的单词，先在第 1 步补充词表'); return; }
+    state.quizQuestions = [];
+    $('wordsInput').value = chosen.map(function(e){ return e.word + (e.meaning ? ' ' + e.meaning : ''); }).join('\n');
+    renderWordsFromInput();
+    var p = buildPrompt();
+    $('promptOut').style.display = 'block';
+    $('promptOut').value = p;
+    copyText(p);
+    var counts = {};
+    chosen.forEach(function(e){ var t = used[e.word]; counts[t] = (counts[t] || 0) + 1; });
+    var parts = Object.keys(counts).map(function(k){ return k + ' ' + counts[k]; });
+    toast('下一章词表 ' + chosen.length + ' 个（' + parts.join(' · ') + '），提示词已复制');
+  }
+
+  $('btnNext').addEventListener('click', nextChapter);
+
+  function buildPrompt(){
+    renderWordsFromInput();
+    if(!state.targetWords.length){ toast('请先在第 1 步填入英语单词'); return ''; }
+    var words = state.targetWords.map(function(w){
+      return '- ' + w + (state.wordMap[w] ? '（' + state.wordMap[w] + '）' : '');
+    }).join('\n');
+    var genre = $('genre').value;
+    var len = $('length').value;
+    var p = [];
+    p.push('你是一名中文连载小说作者，同时是一名双语英语老师。');
+    p.push('请根据以下目标词，创作一章适合手机阅读的中文小说，让读者为了追剧情自然反复遇见目标词，而不是感觉自己在背单词。');
+    p.push('');
+    p.push('【目标词】（共 ' + state.targetWords.length + ' 个；若超过 16 个，优先保证前 16 个词的词频）');
+    p.push(words);
+    p.push('');
+    p.push('【基本设定】');
+    p.push('- 题材：' + genre);
+    p.push('- 主角与冲突：自拟，开头三句内出现明确危机、秘密、误会或强烈欲望');
+    p.push('- 篇幅：约 ' + len + ' 字，每段 2–4 句');
+    p.push('- 读者英语水平：中等（约四六级/考研基础），能读懂中文剧情');
+    p.push('');
+    p.push('【语言规则】');
+    p.push('1. 以中文叙事为主，目标英文单词直接嵌入中文句子，词形保持给定拼写，不得改动。');
+    p.push('2. 不要用括号、破折号或英文释义解释目标词；目标词前后必须有自然的中文语法环境。');
+    p.push('3. 目标词首次出现时，通过动作、结果、情绪或对话让读者能猜出大致意思；第二次出现放在新的情境中，帮助确认词义。');
+    p.push('4. 不要为了塞词而让人物突然解释词义；除目标词外尽量少用其他英文。');
+    p.push('5. 目标词不要连续堆叠，相邻两个目标词之间至少间隔 1 句；同一个目标词不要在同一段重复。');
+    p.push('');
+    p.push('【剧情规则】');
+    p.push('1. 主角有清晰的目标，本章至少遭遇一次阻碍，并有一次情绪转折。');
+    p.push('2. 目标词必须参与剧情因果（推动动作、冲突、情绪或结果），不是装饰。');
+    p.push('3. 结尾留下一个具体的新问题、秘密、证据或危险，但不要解决全部主线。');
+    p.push('');
+    p.push('【词频规则】');
+    p.push('1. 每个目标词在正文中至少出现 2 次、最多 4 次；不得遗漏，也不得添加目标词表之外的变形词。');
+    p.push('2. 每个目标词至少一次出现在对话或人物心理中。');
+    p.push('3. 同一目标词的两次出现之间，尽量间隔至少 150 个中文字符；所有目标词均匀分布，不集中在开头或结尾。');
+    p.push('4. 不机械按“每 2–3 句一个词”执行；以每 150–250 字出现 2–4 个目标词的密度自然安排。');
+    p.push('');
+    p.push('【输出格式】');
+    p.push('第一行：# 章节标题：XXXX');
+    p.push('然后输出正文，每段 2–4 句；正文中的所有目标词用 **双星号** 包裹；正文前不要加创作说明。');
+    p.push('正文结束后输出：');
+    p.push('## 本章单词表');
+    p.push('按目标词原列表顺序，每词一行，列出该词在正文中的两句完整原句。');
+    p.push('');
+    p.push('【生成前的内部检查】');
+    p.push('写作前先在内部建立：A. 每个目标词对应的剧情功能；B. 首次出现位置；C. 第二次出现位置；D. 目标词间隔与最终词频。不要输出这份规划，只输出最终章节。');
+    return p.join('\n');
+  }
+
+  function copyText(s){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(s).then(function(){ toast('提示词已复制，去贴给 GPT 吧'); }, function(){ fallbackCopy(s); });
+    } else { fallbackCopy(s); }
+  }
+  function fallbackCopy(s){
+    var ta = $('promptOut');
+    ta.style.display = 'block';
+    ta.value = s;
+    ta.select();
+    try { document.execCommand('copy'); toast('提示词已复制，去贴给 GPT 吧'); }
+    catch(e){ toast('已显示提示词，请手动全选复制'); }
+  }
+
+  $('btnPrompt').addEventListener('click', function(){
+    var p = buildPrompt();
+    if(!p) return;
+    $('promptOut').style.display = 'block';
+    $('promptOut').value = p;
+    copyText(p);
+  });
+
+  function saveApi(){
+    try {
+      localStorage.setItem(STORE_API, JSON.stringify({
+        url: $('apiUrl').value.trim(), key: $('apiKey').value.trim(), model: $('apiModel').value.trim()
+      }));
+    } catch(e){}
+  }
+  ['apiUrl','apiKey','apiModel'].forEach(function(id){ $(id).addEventListener('change', saveApi); });
+
+  $('btnApi').addEventListener('click', function(){
+    var prompt = buildPrompt();
+    if(!prompt) return;
+    var url = $('apiUrl').value.trim(), key = $('apiKey').value.trim(), model = $('apiModel').value.trim();
+    var useProxy = !url || url.charAt(0) === '/';
+    var target = useProxy ? (url || '/api/generate') : url;
+    if(useProxy && state.proxyReady !== true){
+      toast('静态版没有本地后端：点「生成提示词并复制」，或在高级里填外部接口地址 + 自己的 Key 直连');
+      return;
+    }
+    if(!useProxy && (!key || !model)){ toast('直连接口需要填 Key 和模型名；或把接口地址留空，改用本地代理'); return; }
+    var btn = this;
+    btn.disabled = true; btn.textContent = '生成中…';
+    var reqBody;
+    if(useProxy){
+      reqBody = { prompt: prompt, model: model || undefined };
+    } else {
+      reqBody = {
+        model: model,
+        temperature: 0.9,
+        messages: [
+          { role: 'system', content: '你是擅长写连载小说的双语写作老师，严格遵守用户给出的输出格式。' },
+          { role: 'user', content: prompt }
+        ]
+      };
+    }
+    fetch(target, {
+      method: 'POST',
+      headers: useProxy
+        ? { 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify(reqBody)
+    }).then(function(r){
+      return r.text().then(function(t){
+        var j = null;
+        try { j = JSON.parse(t); } catch(e){}
+        if(!r.ok){
+          var m = (j && j.error && (j.error.message || j.error)) || (j && j.message) || t.slice(0, 200);
+          throw new Error('HTTP ' + r.status + '：' + (typeof m === 'string' ? m : JSON.stringify(m)));
+        }
+        if(!j) throw new Error('返回不是 JSON：' + t.slice(0, 120));
+        return j;
+      });
+    }).then(function(j){
+      var content = j.content || (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+      if(!content) throw new Error('返回里没有内容');
+      $('storyInput').value = content;
+      renderStory(content);
+      toast('生成完成，已渲染');
+    }).catch(function(err){
+      toast('调用失败：' + err.message + '（可改用复制提示词）');
+    }).then(function(){
+      btn.disabled = false; btn.textContent = '用 GPT API 直接生成';
+    });
+  });
+
+  $('btnRender').addEventListener('click', function(){
+    var text = $('storyInput').value.trim();
+    if(!text){ toast('先把小说内容贴进第 3 步的输入框'); return; }
+    renderStory(text);
+  });
+
+  $('btnSample').addEventListener('click', function(){
+    $('wordsInput').value = SAMPLE_WORDS.join('\n');
+    renderWordsFromInput();
+    $('storyInput').value = SAMPLE_STORY;
+    renderStory(SAMPLE_STORY);
+    toast('已载入内置示例《雨夜便利店》');
+  });
+
+  $('btnClear').addEventListener('click', function(){
+    $('story').innerHTML = '';
+    $('chips').innerHTML = '';
+    state.lastStoryText = '';
+    state.lastTitle = '';
+    $('storyMeta').textContent = '已清空。';
+  });
+
+  var pop = $('wordPop');
+
+  function findExample(word){
+    var text = state.lastStoryText || '';
+    var sentences = text.split(/(?<=[。！？…”’])\s*/);
+    for(var i=0;i<sentences.length;i++){
+      if(new RegExp('\\b' + escapeReg(word) + '\\b', 'i').test(sentences[i])) return sentences[i].replace(/\*\*/g,'').trim();
+    }
+    return '';
+  }
+
+  function openPop(word, anchor){
+    state.popWord = word;
+    var meaning = state.wordMap[word] || (state.lexicon[word] && state.lexicon[word].meaning) || '';
+    $('popWord').textContent = word;
+    $('popMeaning').textContent = meaning || '（词表里没写释义，可在左侧补上「word 中文」后重新渲染）';
+    var ex = findExample(word);
+    $('popExample').textContent = ex ? '例句：' + ex : '';
+    $('popExample').style.display = ex ? 'block' : 'none';
+    $('popSave').textContent = isSaved(word) ? '✓ 已在生词本' : '加入生词本';
+    pop.classList.add('show');
+    var rect = anchor.getBoundingClientRect();
+    var w = 300, h = pop.offsetHeight || 170;
+    var left = Math.min(Math.max(10, rect.left), window.innerWidth - w - 10);
+    var top = rect.bottom + 8;
+    if(top + h > window.innerHeight - 10) top = Math.max(10, rect.top - h - 8);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  function closePop(){ pop.classList.remove('show'); }
+
+  $('story').addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('.w') : null;
+    if(el){ e.stopPropagation(); openPop(el.getAttribute('data-w'), el); }
+  });
+  $('chips').addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('.chip') : null;
+    if(!el) return;
+    var w = el.getAttribute('data-chip');
+    openPop(w, el);
+  });
+  document.addEventListener('click', function(e){
+    if(pop.classList.contains('show') && !pop.contains(e.target)) closePop();
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePop(); });
+
+  $('popSpeak').addEventListener('click', function(){
+    var w = state.popWord;
+    if(!w) return;
+    if(!('speechSynthesis' in window)){ toast('当前浏览器不支持朗读'); return; }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(w);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch(e){ toast('朗读失败'); }
+  });
+
+  function loadNotebook(){
+    try { state.notebook = JSON.parse(localStorage.getItem(STORE_NB) || '[]'); }
+    catch(e){ state.notebook = []; }
+    if(!Array.isArray(state.notebook)) state.notebook = [];
+  }
+  function saveNotebook(){
+    try { localStorage.setItem(STORE_NB, JSON.stringify(state.notebook)); } catch(e){}
+  }
+  function isSaved(w){ return state.notebook.some(function(x){ return x.word === w; }); }
+  function renderNotebook(){
+    var list = $('nbList');
+    if(!state.notebook.length){ list.innerHTML = '<div class="empty">还没有生词。阅读时点一下带下划线的英文词，再点「加入生词本」。</div>'; }
+    else {
+      list.innerHTML = state.notebook.map(function(x, i){
+        return '<div class="nb-item"><span class="nbw">' + escapeHtml(x.word) + '</span>' +
+               '<span class="nbm">' + escapeHtml(x.meaning || '—') + '</span>' +
+               '<button data-rm="' + i + '">移除</button></div>';
+      }).join('');
+    }
+    $('nbCount').textContent = '(' + state.notebook.length + ')';
+  }
+
+  $('btnNotebook').addEventListener('click', function(){ $('notebook').classList.toggle('show'); });
+
+  $('nbList').addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('button[data-rm]') : null;
+    if(!btn) return;
+    var idx = parseInt(btn.getAttribute('data-rm'), 10);
+    state.notebook.splice(idx, 1);
+    saveNotebook(); renderNotebook();
+  });
+
+  $('popSave').addEventListener('click', function(){
+    var w = state.popWord;
+    if(!w) return;
+    if(isSaved(w)){ toast('这个单词已经在生词本里了'); return; }
+    state.notebook.push({ word: w, meaning: state.wordMap[w] || '' });
+    saveNotebook(); renderNotebook();
+    $('popSave').textContent = '✓ 已在生词本';
+    toast('已加入生词本');
+  });
+
+  $('btnExport').addEventListener('click', function(){
+    if(!state.lastStoryText){ toast('还没有可导出的内容'); return; }
+    var md = '# ' + state.lastTitle + '\n\n' + state.lastStoryText + '\n\n## 目标单词\n';
+    state.targetWords.forEach(function(w){ md += '- ' + w + ' — ' + (state.wordMap[w] || '') + '\n'; });
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (state.lastTitle || 'word-novel') + '.md';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('已导出 Markdown');
+  });
+
+  function init(){
+    loadNotebook();
+    loadLexicon();
+    renderNotebook();
+    var saved = '';
+    try { saved = localStorage.getItem(STORE_WORDS) || ''; } catch(e){}
+    $('wordsInput').value = saved || SAMPLE_WORDS.join('\n');
+    try {
+      var api = JSON.parse(localStorage.getItem(STORE_API) || '{}');
+      if(api.url) $('apiUrl').value = api.url;
+      if(api.key) $('apiKey').value = api.key;
+      if(api.model) $('apiModel').value = api.model;
+    } catch(e){}
+    renderWordsFromInput();
+    $('wordsInput').addEventListener('change', function(){
+      try { localStorage.setItem(STORE_WORDS, $('wordsInput').value); } catch(e){}
+      renderWordsFromInput();
+    });
+    if(location.protocol.indexOf('http') === 0){
+      fetch('api/status').then(function(r){ return r.json(); }).then(function(j){
+        state.proxyReady = !!j.configured;
+        var el = $('apiStatus');
+        if(j.configured){
+          el.textContent = '本地代理已就绪 · 模型 ' + j.model + '（接口地址留空，直接点上面的生成按钮即可）';
+          el.style.color = '#1f6f5c';
+        } else {
+          el.textContent = '本地代理未配置 Key：把 config.example.json 复制为 config.json 并填入 apiKey，或设置 OPENAI_API_KEY 后重启 node server.mjs';
+        }
+      }).catch(function(){
+        state.proxyReady = false;
+        var el = $('apiStatus');
+        el.textContent = '当前是静态版（没有后端）：点「生成提示词并复制」给任意 AI，或在高级里填外部接口地址 + 自己的 Key 直连；不会消耗站长的额度';
+      });
+    } else {
+      state.proxyReady = false;
+      var el0 = $('apiStatus');
+      if(el0) el0.textContent = '本页以本地文件方式打开：可复制提示词给 AI，或在高级里填外部接口地址 + 自己的 Key 直连';
+    }
+    window.addEventListener('resize', closePop);
+    window.addEventListener('scroll', closePop, true);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
