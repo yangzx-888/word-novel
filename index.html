@@ -76,6 +76,41 @@ details .inner{margin-top:8px;display:grid;gap:6px}
 .q-opt:disabled{cursor:default}
 .q-feedback{font-size:12px;margin-top:8px;color:var(--muted);min-height:16px}
 .quiz-summary{font-size:13px;margin-top:12px;line-height:1.8;color:#5a4f45}
+.import-overlay{position:fixed;inset:0;z-index:90;background:rgba(40,32,24,.45);overflow:auto;display:none;padding:24px 14px}
+.import-overlay.show{display:block}
+.import-panel{max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px rgba(40,25,10,.25);padding:18px 22px 22px}
+.import-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.import-head h2{margin:0;font-size:18px;font-family:Georgia,"Noto Serif SC",serif}
+.im-sub{font-size:12px;color:var(--muted);margin-left:10px;font-weight:400}
+.im-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.im-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.im-pane{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fffdf8}
+.im-pane .im-row,.im-confirm .im-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.im-pane input[type=file]{font-size:13px;max-width:100%}
+.im-field{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:#5a4f45;flex-wrap:wrap}
+.im-field select,.im-field input[type=text],.im-field input[type=number]{width:auto;min-width:110px}
+.im-pane textarea{height:150px;margin-top:8px}
+.im-status{font-size:12px;color:#5a4f45;margin-top:10px;line-height:1.7;min-height:18px;white-space:pre-wrap}
+.im-progress{height:4px;background:#efe6d7;border-radius:99px;overflow:hidden;margin-top:8px;display:none}
+.im-progress.show{display:block}
+.im-progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.im-confirm{margin-top:4px}
+.im-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.im-toolbar .spacer{flex:1}
+.im-count{font-size:12px;color:var(--muted);white-space:nowrap}
+.im-table-wrap{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.im-table{width:100%;border-collapse:collapse;font-size:13px}
+table.im-table th{position:sticky;top:0;background:#f7f0e3;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-size:12px;z-index:1;white-space:nowrap}
+table.im-table td{padding:4px 6px;border-bottom:1px solid #f0e8da;vertical-align:middle}
+table.im-table tr:last-child td{border-bottom:0}
+.cell-in{width:100%;border:1px solid transparent;border-radius:6px;padding:4px 6px;font-size:13px;background:transparent;color:var(--ink)}
+.cell-in:focus{border-color:#d8c9b3;background:#fff;outline:none}
+.src-cell{font-size:12px;color:var(--muted);white-space:nowrap}
+button.mini{padding:4px 9px;font-size:12px}
+.im-note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
+.im-crop-wrap{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px;background:#fff;display:none}
+#imCropCanvas{display:block;max-width:100%;cursor:crosshair;border-radius:6px;user-select:none;touch-action:none}
+.im-crop-tip{font-size:12px;color:var(--muted);margin-top:6px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a2420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:900px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.reader{padding:20px 18px}#story{font-size:17px}}
@@ -91,7 +126,8 @@ details .inner{margin-top:8px;display:grid;gap:6px}
   <section class="block">
     <label for="wordsInput">1 · 目标单词（每行一个：word 中文释义）</label>
     <textarea id="wordsInput" spellcheck="false"></textarea>
-    <div class="hint">中文释义可省略。每章 8–16 个词最好；AI 写完后自动高亮、查词、出小测，并算出下一章该复习哪些词。</div>
+    <div style="margin-top:8px"><button class="primary" id="btnOpenImport" style="width:100%">📥 导入词表（电子书 / 图片 / 粘贴）</button></div>
+    <div class="hint">中文释义可省略。每章 8–16 个词最好；也可以上传词书、教材或截图，先确认识别结果再加入词表。</div>
   </section>
   <section class="block">
     <label>2 · 生成小说</label>
@@ -153,6 +189,85 @@ details .inner{margin-top:8px;display:grid;gap:6px}
   </div>
 </section>
 </main>
+<div class="import-overlay" id="importOverlay">
+  <div class="import-panel">
+    <div class="import-head">
+      <h2>导入词表 <span class="im-sub">上传后先进入「词表确认页」，确认无误再加入词表</span></h2>
+      <button class="ghost" id="btnImportClose">关闭</button>
+    </div>
+    <div id="imPanes">
+      <div class="im-tabs">
+        <button class="im-tab active" data-imtab="book">① 上传电子书</button>
+        <button class="im-tab" data-imtab="image">② 上传图片 / OCR</button>
+        <button class="im-tab" data-imtab="text">③ 粘贴文本</button>
+      </div>
+      <div class="im-pane" id="imPaneBook">
+        <div class="hint" style="margin-top:0">支持 PDF、Word（.docx）、EPUB、TXT。只处理你主动上传的文件，请确认你有合法使用权限。</div>
+        <input type="file" id="imBookFile" accept=".pdf,.docx,.epub,.txt,application/pdf,application/epub+zip">
+        <div class="im-row">
+          <span class="im-field">识别模式
+            <select id="imBookMode">
+              <option value="full">全文提取</option>
+              <option value="pages">仅识别指定页</option>
+              <option value="vocab">仅识别词汇表区域（按词条格式）</option>
+              <option value="bottom">自动寻找每页底部词汇表</option>
+            </select>
+          </span>
+          <span class="im-field" id="imPageRangeWrap" style="display:none">页码
+            <input type="text" id="imPageRange" placeholder="如 12-15 或 12,14">
+          </span>
+          <label class="im-field"><input type="checkbox" id="imMergeOnParse" checked> 合并重复单词</label>
+        </div>
+        <div class="im-row"><button class="primary" id="imBookParse">解析电子书</button></div>
+        <div class="hint">PDF / EPUB 可以先用「仅识别指定页」或「自动寻找每页底部词汇表」只抓词表，减少正文干扰。解析大文件可能需要几十秒。</div>
+      </div>
+      <div class="im-pane" id="imPaneImage" hidden>
+        <div class="hint" style="margin-top:0">支持单页截图、拍照或教材后面的词汇表照片。识别在浏览器本地完成，图片不会上传到服务器。</div>
+        <input type="file" id="imImageFile" accept="image/*">
+        <div class="im-crop-wrap" id="imCropWrap">
+          <canvas id="imCropCanvas"></canvas>
+          <div class="im-crop-tip" id="imCropTip">在图片上拖拽框选词汇表区域（不框选则点「整张图片识别」）</div>
+        </div>
+        <div class="im-row">
+          <label class="im-field"><input type="checkbox" id="imMergeOnParseImg" checked> 合并重复单词</label>
+          <button id="imOcrWhole">识别整张图片</button>
+          <button class="primary" id="imOcrCrop">识别框选区域</button>
+        </div>
+        <div class="hint">首次 OCR 需要下载中英文识别模型（约 10–20 秒），之后会快一些。识别不准的词条可在确认页手动改。</div>
+      </div>
+      <div class="im-pane" id="imPaneText" hidden>
+        <div class="hint" style="margin-top:0">从电子书或网页里复制出来的词表文本，直接贴到这里。支持「word 中文释义」「Unit 3」等常见格式。</div>
+        <textarea id="imPasteText" placeholder="粘贴词表文本，例如：&#10;Unit 3&#10;abandon 放弃；抛弃&#10;ambition 抱负；野心&#10;hesitate 犹豫"></textarea>
+        <div class="im-row"><button class="primary" id="imTextParse">解析文本</button></div>
+      </div>
+      <div class="im-status" id="imStatus"></div>
+      <div class="im-progress" id="imProgress"><i id="imProgressBar"></i></div>
+    </div>
+    <div class="im-confirm" id="imConfirm" hidden>
+      <div class="im-toolbar">
+        <span class="im-field">按单元筛选 <select id="imUnitFilter"><option value="全部">全部</option></select></span>
+        <button class="mini" id="imSelectAll">全选当前</button>
+        <button class="mini" id="imSelectNone">全不选</button>
+        <button class="mini" id="imMergeBtn">合并重复单词</button>
+        <span class="spacer"></span>
+        <span class="im-count" id="imCount"></span>
+        <span class="im-field">本章使用词数 <input type="number" id="imChapterCount" min="1" max="60" value="12" style="width:70px"></span>
+      </div>
+      <div class="im-table-wrap">
+        <table class="im-table">
+          <thead><tr><th style="width:58px">是否加入</th><th style="width:22%">单词</th><th>中文释义</th><th style="width:15%">所在单元</th><th style="width:14%">来源</th><th style="width:58px">操作</th></tr></thead>
+          <tbody id="imTableBody"></tbody>
+        </table>
+      </div>
+      <div class="im-row">
+        <button class="primary" id="imConfirmBtn">确认加入词表</button>
+        <button id="imBackBtn">返回重选</button>
+        <span class="im-count" id="imMoreWrap"></span>
+      </div>
+      <div class="im-note">· 勾选要加入的单词，可修改释义、删除识别错误的词；确认后勾选的词进入词库，本章只使用前 N 个（按上方「本章使用词数」）。<br>· 请确认你上传的教材/词书有合法使用权限。图片与文档只在浏览器本地解析，关闭本窗口即释放。</div>
+    </div>
+  </div>
+</div>
 <div class="pop" id="wordPop">
   <div class="pw" id="popWord"></div>
   <div class="pm" id="popMeaning"></div>
@@ -793,6 +908,639 @@ details .inner{margin-top:8px;display:grid;gap:6px}
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
     toast('已导出 Markdown');
+  });
+
+  // ================= 词表导入模块：解析 / 确认 =================
+  var UNIT_RE = /(?:Unit|Module|Lesson|Chapter)\s*\d+[A-Za-z]?|第\s*[0-9一二三四五六七八九十]+\s*单元/i;
+  var POS_RE = /\b(?:n|v|vt|vi|adj|adv|prep|conj|pron|num|art|int|aux|pl|abbr)\.\s*/gi;
+  var libPromises = {};
+  var impEntries = [];
+  var impFilterUnit = '全部';
+  var impLimit = 300;
+  var impIdSeq = 1;
+  var impBusy = false;
+  var impImgState = null;
+  var impDrag = null;
+
+  function loadLib(name, urls){
+    if(libPromises[name]) return libPromises[name];
+    libPromises[name] = new Promise(function(resolve, reject){
+      var i = 0;
+      function attempt(){
+        if(i >= urls.length){ reject(new Error('脚本加载失败（网络受限？）')); return; }
+        var s = document.createElement('script');
+        s.src = urls[i++];
+        s.onload = function(){ resolve(s.src); };
+        s.onerror = function(){ s.remove(); attempt(); };
+        document.head.appendChild(s);
+      }
+      attempt();
+    });
+    return libPromises[name];
+  }
+
+  function imStatus(msg){ $('imStatus').textContent = msg || ''; }
+  function imProgress(show, pct){
+    var box = $('imProgress');
+    if(box) box.classList.toggle('show', !!show);
+    if(typeof pct === 'number' && $('imProgressBar')) $('imProgressBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+  function escapeAttr(s){
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function cleanMeaningText(s){
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^[\s:：\-—,，;；、.。]+/, '');
+    s = s.replace(/\s+\d+\s*[\.、\)]?\s*$/, '');
+    s = s.replace(/[\s:：\-—,，;；、.。]+$/, '');
+    return s;
+  }
+
+  // 从任意文本里提取「英文单词 + 中文释义」词条，并跟踪 Unit 标题
+  function extractEntries(text, source, defaultUnit){
+    var entries = [];
+    var currentUnit = defaultUnit || '未标注';
+    var lines = String(text || '').replace(/\r/g, '').split('\n');
+    var wordRe = /[A-Za-z][A-Za-z'’\-]{1,}/g;
+    for(var li = 0; li < lines.length; li++){
+      var rawLine = lines[li];
+      if(!rawLine || !rawLine.trim()) continue;
+      var line = rawLine.replace(/\u00a0/g, ' ').trim();
+      var um = line.match(UNIT_RE);
+      if(um){
+        currentUnit = um[0].replace(/\s+/g, ' ').trim();
+        var restLine = line.replace(UNIT_RE, ' ').trim();
+        if(restLine.length < 3) continue;
+        if(!/[A-Za-z]{2,}/.test(restLine) || !/[\u4e00-\u9fff]/.test(restLine)) continue;
+        line = restLine;
+      }
+      line = line.replace(/\[[^\]]{0,80}\]/g, ' ')
+                 .replace(/\/[^\/\n]{1,80}\//g, ' ')
+                 .replace(POS_RE, ' ');
+      wordRe.lastIndex = 0;
+      var matches = [], m;
+      while((m = wordRe.exec(line)) !== null){
+        matches.push({ w: m[0], start: m.index, end: wordRe.lastIndex });
+      }
+      if(!matches.length) continue;
+      for(var i = 0; i < matches.length; i++){
+        var w = matches[i].w;
+        if(w.length < 2 || w.length > 28) continue;
+        if(!/^[A-Za-z][A-Za-z'’\-]+$/.test(w)) continue;
+        var segEnd = (i + 1 < matches.length) ? matches[i + 1].start : line.length;
+        var seg = line.slice(matches[i].end, segEnd);
+        var cm = seg.match(/[\u4e00-\u9fff][\u4e00-\u9fff\s，,；;、（）()·\-0-9A-Za-z%°/]*/);
+        var meaning = cm ? cleanMeaningText(cm[0]) : '';
+        if(!meaning) continue;
+        entries.push({ word: w.toLowerCase(), meaning: meaning, unit: currentUnit, source: source });
+      }
+    }
+    return entries;
+  }
+
+  function mergeEntriesByWord(list){
+    var map = {}, order = [];
+    list.forEach(function(e){
+      var key = String(e.word || '').trim().toLowerCase();
+      if(!key) return;
+      if(!map[key]){
+        map[key] = { id: e.id || ('im' + (impIdSeq++)), word: key, meaning: e.meaning || '', unit: e.unit || '未标注', source: e.source || '', checked: e.checked !== false };
+        order.push(key);
+      } else {
+        var ex = map[key];
+        var parts = String(e.meaning || '').split(/[；;，,、]/);
+        parts.forEach(function(p){
+          p = p.trim();
+          if(p && ex.meaning.indexOf(p) === -1) ex.meaning = ex.meaning ? (ex.meaning + '；' + p) : p;
+        });
+        if(e.unit && e.unit !== '未标注' && ex.unit.indexOf(e.unit) === -1){
+          ex.unit = (ex.unit && ex.unit !== '未标注') ? (ex.unit + ' / ' + e.unit) : e.unit;
+        }
+        if(e.checked) ex.checked = true;
+      }
+    });
+    return order.map(function(k){ return map[k]; });
+  }
+
+  function findImpEntry(id){
+    for(var i = 0; i < impEntries.length; i++){ if(String(impEntries[i].id) === String(id)) return impEntries[i]; }
+    return null;
+  }
+  function updateImpCount(){
+    var sel = 0;
+    impEntries.forEach(function(e){ if(e.checked) sel++; });
+    var el = $('imCount');
+    if(el) el.textContent = '已选 ' + sel + ' / 共 ' + impEntries.length + ' 个';
+  }
+
+  function renderImportTable(resetLimit){
+    if(resetLimit) impLimit = 300;
+    var unitSel = $('imUnitFilter');
+    var units = [];
+    impEntries.forEach(function(e){ if(units.indexOf(e.unit) < 0) units.push(e.unit); });
+    var cur = unitSel.value || '全部';
+    unitSel.innerHTML = '<option value="全部">全部</option>' + units.map(function(u){
+      return '<option value="' + escapeAttr(u) + '">' + escapeHtml(u) + '</option>';
+    }).join('');
+    if(cur !== '全部' && units.indexOf(cur) < 0) cur = '全部';
+    unitSel.value = cur;
+    var filter = unitSel.value;
+    var filtered = impEntries.filter(function(e){ return filter === '全部' || e.unit === filter; });
+    var shown = filtered.slice(0, impLimit);
+    var h = '';
+    shown.forEach(function(e){
+      h += '<tr>' +
+        '<td><input type="checkbox" data-chk="' + e.id + '"' + (e.checked ? ' checked' : '') + '></td>' +
+        '<td><input class="cell-in" data-edit="word" data-id="' + e.id + '" value="' + escapeAttr(e.word) + '"></td>' +
+        '<td><input class="cell-in" data-edit="meaning" data-id="' + e.id + '" value="' + escapeAttr(e.meaning) + '"></td>' +
+        '<td><input class="cell-in" data-edit="unit" data-id="' + e.id + '" value="' + escapeAttr(e.unit) + '"></td>' +
+        '<td class="src-cell" title="' + escapeAttr(e.source) + '">' + escapeHtml(e.source) + '</td>' +
+        '<td><button class="mini" data-del="' + e.id + '">删除</button></td>' +
+      '</tr>';
+    });
+    $('imTableBody').innerHTML = h || '<tr><td colspan="6" style="padding:18px;text-align:center;color:#8a7f74">没有匹配的词条</td></tr>';
+    $('imMoreWrap').innerHTML = filtered.length > shown.length
+      ? '<button class="mini" id="imMoreBtn">再显示 ' + Math.min(300, filtered.length - shown.length) + ' 条（共 ' + filtered.length + ' 条）</button>'
+      : '';
+    updateImpCount();
+  }
+
+  function showImportConfirm(rawEntries, mergeOn){
+    var list = [];
+    rawEntries.forEach(function(e){
+      list.push({ id: 'im' + (impIdSeq++), word: e.word, meaning: e.meaning || '', unit: e.unit || '未标注', source: e.source || '', checked: true });
+    });
+    if(mergeOn) list = mergeEntriesByWord(list);
+    if(!list.length){ imSetStatus('没有识别到「英文单词 + 中文释义」形式的词条。可换一种识别模式，或把文本贴到「粘贴文本」并整理成「word 中文」格式。'); imProgress(false); return; }
+    impEntries = list;
+    $('imPanes').hidden = true;
+    $('imConfirm').hidden = false;
+    imStatus('');
+    imProgress(false);
+    var max = Math.max(1, Math.min(60, list.length));
+    $('imChapterCount').value = String(Math.min(12, max));
+    renderImportTable(true);
+    $('importOverlay').scrollTop = 0;
+  }
+
+  function parsePageSelection(str, total){
+    str = String(str || '').trim();
+    if(!str) return null;
+    var set = {};
+    str.split(',').forEach(function(part){
+      part = part.trim();
+      if(!part) return;
+      var m = part.match(/^(\d+)\s*[-–~]\s*(\d+)$/);
+      if(m){
+        var a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+        for(var i = Math.max(1, a); i <= Math.min(total, b); i++) set[i] = true;
+      } else if(/^\d+$/.test(part)){
+        var n = parseInt(part, 10);
+        if(n >= 1 && n <= total) set[n] = true;
+      }
+    });
+    return Object.keys(set).length ? set : null;
+  }
+
+  function imDecodeText(buf){
+    var t = new TextDecoder('utf-8').decode(buf);
+    if(t.indexOf('\uFFFD') >= 0){
+      try { return new TextDecoder('gbk').decode(buf); } catch(e){}
+    }
+    return t;
+  }
+
+  function imHtmlToText(html){
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var bad = doc.querySelectorAll('script,style,noscript');
+    for(var i = 0; i < bad.length; i++) bad[i].remove();
+    var brs = doc.querySelectorAll('br');
+    for(var j = 0; j < brs.length; j++) brs[j].replaceWith('\n');
+    var blocks = doc.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,h5,h6,section,article');
+    for(var k = 0; k < blocks.length; k++) blocks[k].append('\n');
+    return String(doc.body.textContent || '').replace(/\n{2,}/g, '\n');
+  }
+
+  async function imPdfPageLines(page){
+    var viewport = page.getViewport({ scale: 1 });
+    var tc = await page.getTextContent();
+    var rows = [];
+    (tc.items || []).forEach(function(it){
+      if(!it.str || !it.str.trim()) return;
+      rows.push({ str: it.str, x: it.transform[4], top: viewport.height - it.transform[5] });
+    });
+    var tol = Math.max(4, viewport.height * 0.006);
+    var groups = [];
+    rows.forEach(function(r){
+      var g = null;
+      for(var i = 0; i < groups.length; i++){ if(Math.abs(groups[i].top - r.top) <= tol){ g = groups[i]; break; } }
+      if(!g){ g = { top: r.top, items: [] }; groups.push(g); }
+      g.items.push(r);
+    });
+    groups.sort(function(a, b){ return a.top - b.top; });
+    var lines = groups.map(function(g){
+      g.items.sort(function(a, b){ return a.x - b.x; });
+      return { text: g.items.map(function(i){ return i.str; }).join(' ').replace(/\s+/g, ' ').trim(), top: g.top };
+    }).filter(function(l){ return l.text; });
+    return { lines: lines, height: viewport.height };
+  }
+
+  async function imParseBook(file, mode, pageStr, mergeOn){
+    if(impBusy) return;
+    impBusy = true;
+    imProgress(true, 3);
+    imStatus('读取文件：' + file.name);
+    try {
+      var ext = (file.name.split('.').pop() || '').toLowerCase();
+      var entries = [];
+      if(ext === 'pdf'){
+        var pdfUrl = await loadLib('pdfjs', [
+          'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+          'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
+          'https://cdn.bootcdn.net/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+          'https://cdn.staticfile.net/pdfjs-dist/3.11.174/pdf.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
+        ]);
+        if(!window.pdfjsLib) throw new Error('PDF 引擎未就绪');
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = String(pdfUrl || '').replace(/pdf(\.min)?\.js(\?.*)?$/, 'pdf.worker$1.js');
+        var buf = await file.arrayBuffer();
+        var pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        var selected = null;
+        if(mode === 'pages'){
+          selected = parsePageSelection(pageStr, pdf.numPages);
+          if(!selected){ imStatus('请在页码里填有效范围，如 12-15 或 12,14'); impBusy = false; imProgress(false); return; }
+        }
+        var carryUnit = '未标注';
+        for(var p = 1; p <= pdf.numPages; p++){
+          if(selected && !selected[p]) continue;
+          imStatus('正在解析 PDF 第 ' + p + ' / ' + pdf.numPages + ' 页…');
+          imProgress(true, 5 + Math.round(p / pdf.numPages * 85));
+          var page = await pdf.getPage(p);
+          var info = await imPdfPageLines(page);
+          var fullText = info.lines.map(function(l){ return l.text; }).join('\n');
+          var um = fullText.match(UNIT_RE);
+          if(um) carryUnit = um[0].replace(/\s+/g, ' ').trim();
+          var lines = info.lines;
+          if(mode === 'bottom'){
+            lines = lines.filter(function(l){ return l.top > info.height * 0.45; });
+          }
+          if(!lines.length) continue;
+          var pageText = lines.map(function(l){ return l.text; }).join('\n');
+          var ents = extractEntries(pageText, '第 ' + p + ' 页', carryUnit);
+          ents.forEach(function(e){
+            if((!e.unit || e.unit === '未标注') && carryUnit !== '未标注') e.unit = carryUnit;
+            entries.push(e);
+          });
+          await new Promise(function(r){ setTimeout(r, 0); });
+        }
+      } else if(ext === 'docx'){
+        await loadLib('mammoth', [
+          'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',
+          'https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'
+        ]);
+        if(!window.mammoth) throw new Error('Word 解析引擎未就绪');
+        var ab = await file.arrayBuffer();
+        var result = await window.mammoth.extractRawText({ arrayBuffer: ab });
+        entries = extractEntries(result.value || '', file.name, '未标注');
+      } else if(ext === 'epub'){
+        await loadLib('jszip', [
+          'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+          'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+          'https://cdn.bootcdn.net/ajax/libs/jszip/3.10.1/jszip.min.js',
+          'https://cdn.staticfile.net/jszip/3.10.1/jszip.min.js'
+        ]);
+        if(!window.JSZip) throw new Error('EPUB 解析引擎未就绪');
+        var zip = await window.JSZip.loadAsync(file);
+        var names = Object.keys(zip.files).filter(function(n){ return /\.(xhtml|html|htm)$/i.test(n) && !zip.files[n].dir; });
+        names.sort(function(a, b){ return a.localeCompare(b, undefined, { numeric: true }); });
+        var full = '';
+        for(var ni = 0; ni < names.length; ni++){
+          var html = await zip.files[names[ni]].async('string');
+          full += '\n' + imHtmlToText(html) + '\n';
+          imStatus('正在解析 EPUB ' + (ni + 1) + ' / ' + names.length + ' 个章节…');
+          imProgress(true, 10 + Math.round((ni + 1) / names.length * 80));
+          if(ni % 20 === 0) await new Promise(function(r){ setTimeout(r, 0); });
+        }
+        entries = extractEntries(full, file.name, '未标注');
+      } else if(ext === 'txt'){
+        var tb = await file.arrayBuffer();
+        entries = extractEntries(imDecodeText(tb), file.name, '未标注');
+      } else {
+        throw new Error('不支持的文件类型：.' + ext + '（支持 PDF / DOCX / EPUB / TXT）');
+      }
+      impBusy = false; imProgress(false);
+      if(!entries.length){
+        imStatus('没有识别到「英文单词 + 中文释义」形式的词条。试试「仅识别词汇表区域」、检查页码，或改用「粘贴文本」。');
+        return;
+      }
+      showImportConfirm(entries, mergeOn);
+    } catch(err){
+      impBusy = false; imProgress(false);
+      imStatus('解析失败：' + (err && err.message ? err.message : err));
+    }
+  }
+
+  // ---------- 导入器：图片裁剪与 OCR ----------
+  function imDrawCrop(){
+    var st = impImgState;
+    if(!st) return;
+    var ctx = st.canvas.getContext('2d');
+    ctx.clearRect(0, 0, st.canvas.width, st.canvas.height);
+    ctx.drawImage(st.img, 0, 0, st.canvas.width, st.canvas.height);
+    if(st.sel){
+      ctx.save();
+      ctx.fillStyle = 'rgba(196,85,45,.12)';
+      ctx.fillRect(st.sel.x, st.sel.y, st.sel.w, st.sel.h);
+      ctx.strokeStyle = '#c4552d';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(st.sel.x, st.sel.y, st.sel.w, st.sel.h);
+      ctx.restore();
+    }
+  }
+
+  function imSetupCrop(file){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      var canvas = $('imCropCanvas');
+      var w = Math.min(820, img.naturalWidth);
+      var scale = w / img.naturalWidth;
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      impImgState = { img: img, canvas: canvas, scale: scale, sel: null };
+      $('imCropWrap').style.display = 'block';
+      $('imCropTip').textContent = '在图片上拖拽框选词汇表区域（不框选则点「整张图片识别」）';
+      imDrawCrop();
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); toast('图片加载失败'); };
+    img.src = url;
+  }
+
+  function imCanvasPoint(e){
+    var st = impImgState;
+    var rect = st.canvas.getBoundingClientRect();
+    var p = (e.touches && e.touches[0]) ? e.touches[0] : e;
+    return {
+      x: (p.clientX - rect.left) * (st.canvas.width / rect.width),
+      y: (p.clientY - rect.top) * (st.canvas.height / rect.height)
+    };
+  }
+
+  function imBuildOcrCanvas(useCrop){
+    var st = impImgState;
+    if(!st) return null;
+    var sx = 0, sy = 0, sw = st.img.naturalWidth, sh = st.img.naturalHeight;
+    if(useCrop){
+      if(!st.sel || st.sel.w < 6 || st.sel.h < 6){ toast('请先在图片上拖拽框选要识别的区域'); return null; }
+      var k = 1 / st.scale;
+      sx = Math.round(st.sel.x * k);
+      sy = Math.round(st.sel.y * k);
+      sw = Math.round(st.sel.w * k);
+      sh = Math.round(st.sel.h * k);
+      sx = Math.max(0, Math.min(st.img.naturalWidth - 1, sx));
+      sy = Math.max(0, Math.min(st.img.naturalHeight - 1, sy));
+      sw = Math.max(1, Math.min(sw, st.img.naturalWidth - sx));
+      sh = Math.max(1, Math.min(sh, st.img.naturalHeight - sy));
+    }
+    var maxW = 2200;
+    var ratio = Math.min(1, maxW / sw);
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(sw * ratio));
+    c.height = Math.max(1, Math.round(sh * ratio));
+    c.getContext('2d').drawImage(st.img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  function imRunOcr(canvas){
+    if(impBusy) return;
+    impBusy = true;
+    imStatus('正在加载 OCR 引擎（首次需要下载中英文识别模型，约 10–20 秒）…');
+    imProgress(true, 5);
+    loadLib('tesseract', [
+      'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+      'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js'
+    ])
+      .then(function(){
+        if(!window.Tesseract) throw new Error('OCR 引擎未就绪');
+        imStatus('OCR 引擎已加载，开始识别…');
+        return window.Tesseract.createWorker('eng+chi_sim', 1, { logger: function(m){
+          if(!m) return;
+          if(m.status === 'recognizing text'){
+            imProgress(true, 30 + Math.round((m.progress || 0) * 65));
+            imStatus('正在识别文字… ' + Math.round((m.progress || 0) * 100) + '%');
+          } else if(m.status){
+            imStatus('OCR：' + m.status + (typeof m.progress === 'number' ? ' ' + Math.round(m.progress * 100) + '%' : ''));
+          }
+        }});
+      })
+      .then(function(worker){
+        return worker.recognize(canvas).then(function(res){
+          return worker.terminate().then(function(){ return res; });
+        }, function(err){
+          return worker.terminate().then(function(){ throw err; });
+        });
+      })
+      .then(function(res){
+        impBusy = false;
+        imProgress(false);
+        var text = (res && res.data && res.data.text) || '';
+        if(!text.trim()){ imStatus('没有识别到文字，请调整图片或换一张试试。'); return; }
+        var entries = extractEntries(text, '图片 OCR', '未标注');
+        if(!entries.length){
+          imStatus('识别到文字，但没有匹配出「英文单词 + 中文释义」词条。可以把 OCR 文字复制到「粘贴文本」里手动整理：\n' + text.slice(0, 400));
+          return;
+        }
+        showImportConfirm(entries, $('imMergeOnParseImg').checked);
+      })
+      .catch(function(err){
+        impBusy = false;
+        imProgress(false);
+        imStatus('OCR 失败：' + (err && err.message ? err.message : err));
+      });
+  }
+
+  // ---------- 导入器：界面事件 ----------
+  function openImport(){
+    $('importOverlay').classList.add('show');
+    $('imPanes').hidden = false;
+    $('imConfirm').hidden = true;
+    imStatus('');
+    imProgress(false);
+  }
+  function closeImport(){
+    $('importOverlay').classList.remove('show');
+    impImgState = null;
+    var cv = $('imCropCanvas');
+    if(cv){ cv.width = 0; cv.height = 0; }
+    $('imCropWrap').style.display = 'none';
+    $('imImageFile').value = '';
+  }
+
+  $('btnOpenImport').addEventListener('click', openImport);
+  $('btnImportClose').addEventListener('click', closeImport);
+  $('importOverlay').addEventListener('click', function(e){ if(e.target === this) closeImport(); });
+
+  document.querySelectorAll('.im-tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.im-tab').forEach(function(b){ b.classList.remove('active'); });
+      this.classList.add('active');
+      var tab = this.getAttribute('data-imtab');
+      $('imPaneBook').hidden = tab !== 'book';
+      $('imPaneImage').hidden = tab !== 'image';
+      $('imPaneText').hidden = tab !== 'text';
+      imStatus('');
+      imProgress(false);
+    });
+  });
+
+  $('imBookMode').addEventListener('change', function(){
+    $('imPageRangeWrap').style.display = this.value === 'pages' ? 'inline-flex' : 'none';
+  });
+  $('imBookParse').addEventListener('click', function(){
+    var f = $('imBookFile').files && $('imBookFile').files[0];
+    if(!f){ toast('先选择一个电子书文件'); return; }
+    imParseBook(f, $('imBookMode').value, $('imPageRange').value, $('imMergeOnParse').checked);
+  });
+  $('imTextParse').addEventListener('click', function(){
+    var text = $('imPasteText').value;
+    if(!text.trim()){ toast('先把词表文本贴进来'); return; }
+    var entries = extractEntries(text, '粘贴文本', '未标注');
+    if(!entries.length){ imStatus('没有识别到「英文单词 + 中文释义」词条。格式示例：abandon 放弃；抛弃'); return; }
+    showImportConfirm(entries, true);
+  });
+  $('imImageFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if(f) imSetupCrop(f);
+  });
+  $('imOcrWhole').addEventListener('click', function(){
+    if(!impImgState){ toast('先上传一张图片'); return; }
+    var c = imBuildOcrCanvas(false);
+    if(c) imRunOcr(c);
+  });
+  $('imOcrCrop').addEventListener('click', function(){
+    if(!impImgState){ toast('先上传一张图片'); return; }
+    var c = imBuildOcrCanvas(true);
+    if(c) imRunOcr(c);
+  });
+
+  (function(){
+    var canvas = $('imCropCanvas');
+    if(!canvas) return;
+    var dragging = false, sx = 0, sy = 0;
+    canvas.addEventListener('pointerdown', function(e){
+      if(!impImgState) return;
+      dragging = true;
+      try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+      var p = imCanvasPoint(e);
+      sx = p.x; sy = p.y;
+      impImgState.sel = { x: sx, y: sy, w: 0, h: 0 };
+      imDrawCrop();
+      e.preventDefault();
+    });
+    canvas.addEventListener('pointermove', function(e){
+      if(!dragging || !impImgState) return;
+      var p = imCanvasPoint(e);
+      var x = Math.max(0, Math.min(sx, p.x));
+      var y = Math.max(0, Math.min(sy, p.y));
+      var x2 = Math.min(canvas.width, Math.max(sx, p.x));
+      var y2 = Math.min(canvas.height, Math.max(sy, p.y));
+      impImgState.sel = { x: x, y: y, w: x2 - x, h: y2 - y };
+      imDrawCrop();
+    });
+    canvas.addEventListener('pointerup', function(e){
+      if(!dragging) return;
+      dragging = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch(err){}
+      if(impImgState && impImgState.sel && (impImgState.sel.w < 6 || impImgState.sel.h < 6)){
+        impImgState.sel = null;
+        imDrawCrop();
+      }
+    });
+    canvas.addEventListener('pointercancel', function(){ dragging = false; });
+  })();
+
+  $('imUnitFilter').addEventListener('change', function(){ renderImportTable(true); });
+  $('imSelectAll').addEventListener('click', function(){
+    var filter = $('imUnitFilter').value;
+    impEntries.forEach(function(e){ if(filter === '全部' || e.unit === filter) e.checked = true; });
+    renderImportTable(false);
+  });
+  $('imSelectNone').addEventListener('click', function(){
+    var filter = $('imUnitFilter').value;
+    impEntries.forEach(function(e){ if(filter === '全部' || e.unit === filter) e.checked = false; });
+    renderImportTable(false);
+  });
+  $('imMergeBtn').addEventListener('click', function(){
+    var before = impEntries.length;
+    impEntries = mergeEntriesByWord(impEntries);
+    renderImportTable(false);
+    toast('已合并重复单词：' + before + ' → ' + impEntries.length);
+  });
+  $('imMoreWrap').addEventListener('click', function(e){
+    if(e.target && e.target.id === 'imMoreBtn'){
+      impLimit += 300;
+      renderImportTable(false);
+    }
+  });
+  $('imTableBody').addEventListener('input', function(e){
+    var t = e.target;
+    if(t && t.getAttribute && t.getAttribute('data-edit')){
+      var entry = findImpEntry(t.getAttribute('data-id'));
+      if(entry) entry[t.getAttribute('data-edit')] = t.value;
+    }
+  });
+  $('imTableBody').addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.getAttribute && t.getAttribute('data-chk')){
+      var entry = findImpEntry(t.getAttribute('data-chk'));
+      if(entry){ entry.checked = t.checked; updateImpCount(); }
+    }
+  });
+  $('imTableBody').addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('button[data-del]') : null;
+    if(!btn) return;
+    var id = btn.getAttribute('data-del');
+    for(var i = 0; i < impEntries.length; i++){
+      if(String(impEntries[i].id) === String(id)){ impEntries.splice(i, 1); break; }
+    }
+    renderImportTable(false);
+  });
+  $('imBackBtn').addEventListener('click', function(){
+    $('imConfirm').hidden = true;
+    $('imPanes').hidden = false;
+    imStatus('');
+  });
+  $('imConfirmBtn').addEventListener('click', function(){
+    var chosen = impEntries.filter(function(e){ return e.checked && String(e.word || '').trim(); });
+    if(!chosen.length){ toast('至少勾选一个单词'); return; }
+    var n = parseInt($('imChapterCount').value, 10);
+    if(!n || n < 1) n = 12;
+    chosen.forEach(function(e){
+      var w = String(e.word).trim().toLowerCase();
+      if(!/^[a-z][a-z'’\-]*$/.test(w)) return;
+      if(!state.lexicon[w]){
+        state.lexicon[w] = { word: w, meaning: e.meaning || '', status: 'new', seen: 0, clicks: 0, correct: 0, wrong: 0, lastChapter: 0 };
+      } else if(e.meaning && !state.lexicon[w].meaning){
+        state.lexicon[w].meaning = e.meaning;
+      }
+    });
+    saveLexicon();
+    var validChosen = chosen.filter(function(e){ return /^[a-z][a-z'’\-]*$/i.test(String(e.word).trim()); });
+    var use = validChosen.slice(0, n);
+    if(!use.length){ toast('没有有效的英文单词'); return; }
+    $('wordsInput').value = use.map(function(e){
+      var m = String(e.meaning || '').trim();
+      return String(e.word).trim() + (m ? ' ' + m : '');
+    }).join('\n');
+    try { localStorage.setItem(STORE_WORDS, $('wordsInput').value); } catch(err){}
+    renderWordsFromInput();
+    closeImport();
+    toast('已加入 ' + validChosen.length + ' 个词，本章使用前 ' + use.length + ' 个');
   });
 
   function init(){
