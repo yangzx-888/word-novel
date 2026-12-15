@@ -132,13 +132,52 @@ button.mini{padding:4px 9px;font-size:12px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a2420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:900px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.reader{padding:20px 18px}#story{font-size:17px}}
-@media (max-width:600px){header{padding:12px 14px;flex-wrap:wrap;gap:4px}header h1{font-size:18px}header .sub{font-size:12px}aside{padding:14px 12px}.reader{padding:16px 12px}#story{font-size:16px;line-height:1.95}#wordsInput{height:170px}.toolbar{gap:6px}.toolbar button{padding:8px 10px;font-size:12px}.import-overlay{padding:10px 6px}.import-panel{padding:14px 12px;border-radius:12px}.import-head h2{font-size:16px}.im-sub{display:block;margin:4px 0 0}.q-opts{grid-template-columns:1fr}.im-toolbar{font-size:12px}.im-toolbar .spacer{display:none}.im-toolbar .im-field,.im-toolbar .im-count{flex:1 1 100%}.im-table-wrap{max-height:46vh}table.im-table{font-size:12px}.cell-in{font-size:12px;padding:3px 4px}table.im-table th,table.im-table td{padding:5px 4px}.src-cell{max-width:64px;overflow:hidden;text-overflow:ellipsis}.pop{width:calc(100vw - 20px);max-width:300px}.gen-meta{padding:8px 12px}}
+.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button.danger{border-color:#d9a08a;color:#a5482a}
+.continue-box{margin:0 0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.continue-box[hidden]{display:none}
+.cb-title{font-weight:700}
+.cb-meta{font-size:12px;color:var(--muted);line-height:1.7}
+.cb-progress{height:4px;background:#efe6d7;border-radius:99px;overflow:hidden;margin-top:6px;width:180px;max-width:100%}
+.cb-progress i{display:block;height:100%;background:var(--accent)}
+.hist-list{display:grid;gap:10px;max-height:60vh;overflow:auto;margin-top:6px}
+.hist-card{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.hc-title{font-weight:700}
+.hc-meta{font-size:12px;color:var(--muted);line-height:1.7}
+.hist-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hist-actions button{font-size:12px;padding:5px 8px}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border:1px solid var(--line);border-radius:99px;color:#6b5f53;margin-right:4px}
+.acct-info{font-size:13px;line-height:1.9;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#authTarget,#histSearch{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;margin-top:8px}
+.admin-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.admin-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px}
+.admin-card .ac-val{font-size:22px;font-weight:700;margin-top:4px}
+.admin-card .ac-lab{font-size:12px;color:var(--muted)}
+.admin-section{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.admin-section h3{margin:0 0 8px;font-size:14px}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.chart-box{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px}
+.chart-title{font-size:12px;color:var(--muted);margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;overflow:hidden}
+.bar-wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:6px}
+.bar{width:100%;max-width:22px;background:#c4552d;border-radius:3px 3px 0 0;min-height:1px}
+.bar-x{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:34px;text-align:center}
+.beh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.beh-item{font-size:12px;line-height:1.8;color:#5a4f45}
+.beh-item b{color:var(--ink)}
+#authCode{max-width:150px}
+@media (max-width:600px){header{padding:12px 14px;flex-wrap:wrap;gap:4px}header h1{font-size:18px}header .sub{font-size:12px}.header-actions{margin-left:0;width:100%}.header-actions button{padding:7px 10px;font-size:12px}aside{padding:14px 12px}.reader{padding:16px 12px}#story{font-size:16px;line-height:1.95}#wordsInput{height:170px}.toolbar{gap:6px}.toolbar button{padding:8px 10px;font-size:12px}.import-overlay{padding:10px 6px}.import-panel{padding:14px 12px;border-radius:12px}.import-head h2{font-size:16px}.im-sub{display:block;margin:4px 0 0}.q-opts{grid-template-columns:1fr}.im-toolbar{font-size:12px}.im-toolbar .spacer{display:none}.im-toolbar .im-field,.im-toolbar .im-count{flex:1 1 100%}.im-table-wrap{max-height:46vh}table.im-table{font-size:12px}.cell-in{font-size:12px;padding:3px 4px}table.im-table th,table.im-table td{padding:5px 4px}.src-cell{max-width:64px;overflow:hidden;text-overflow:ellipsis}.pop{width:calc(100vw - 20px);max-width:300px}.gen-meta{padding:8px 12px}}
 </style>
 </head>
 <body>
 <header>
   <h1>单词小说机</h1>
   <span class="sub">把要背的英语单词，写进一篇追着看的小说里</span>
+  <div class="header-actions">
+    <button id="btnHistory">📚 历史</button>
+    <button id="btnAccount">登录 / 游客</button>
+    <button id="btnAdmin" class="primary" hidden>管理后台</button>
+  </div>
 </header>
 <main>
 <aside>
@@ -216,6 +255,7 @@ button.mini{padding:4px 9px;font-size:12px}
     <button id="btnQcPrompt">复制质检重写提示词</button>
     <button class="ghost" id="btnClear">清空当前故事</button>
   </div>
+  <div id="continueBox" class="continue-box" hidden></div>
   <div class="meta" id="storyMeta">左侧填好单词，点「生成提示词并复制」，或直接点「看内置示例」体验完整流程。</div>
   <details class="gen-meta" id="genMeta" hidden>
     <summary>生成过程与本章单词表（故事引擎 / 章节大纲 / 质检）</summary>
@@ -231,6 +271,93 @@ button.mini{padding:4px 9px;font-size:12px}
   </div>
 </section>
 </main>
+<div class="import-overlay" id="historyOverlay">
+  <div class="import-panel">
+    <div class="import-head">
+      <h2>历史记录 <span class="im-sub">今天 / 昨天 / 最近 7 天 / 最近 30 天 / 更早</span></h2>
+      <button class="ghost" id="btnHistoryClose">关闭</button>
+    </div>
+    <div class="im-toolbar">
+      <input type="text" id="histSearch" placeholder="按标题搜索">
+      <select id="histGenre">
+        <option value="">全部题材</option>
+        <option>现言甜宠</option><option>古言权谋</option><option>悬疑推理</option>
+        <option>校园青春</option><option>西幻冒险</option><option>科幻末世</option>
+      </select>
+      <select id="histRange">
+        <option value="all">全部时间</option>
+        <option value="today">今天</option>
+        <option value="yesterday">昨天</option>
+        <option value="7d">最近 7 天</option>
+        <option value="30d">最近 30 天</option>
+        <option value="earlier">更早记录</option>
+      </select>
+      <select id="histSort">
+        <option value="lastOpened">按最近阅读</option>
+        <option value="created">按创建时间</option>
+      </select>
+    </div>
+    <div class="hint" id="histHint"></div>
+    <div id="histList" class="hist-list"></div>
+  </div>
+</div>
+<div class="import-overlay" id="authOverlay">
+  <div class="import-panel" style="max-width:640px">
+    <div class="import-head">
+      <h2>账号 <span class="im-sub">游客可正常使用；登录后把本地小说、词表、生词本合并到云端</span></h2>
+      <button class="ghost" id="btnAuthClose">关闭</button>
+    </div>
+    <div id="authLoginPane">
+      <div class="im-field">登录方式
+        <select id="authType"><option value="email">邮箱验证码</option><option value="phone">手机号验证码</option></select>
+      </div>
+      <input type="text" id="authTarget" placeholder="输入邮箱，或 11 位手机号">
+      <div class="row" style="margin-top:8px">
+        <button id="authSendCode">发送验证码</button>
+        <input type="text" id="authCode" placeholder="6 位验证码">
+        <button class="primary" id="authVerify">登录</button>
+      </div>
+      <div class="hint" id="authStatus"></div>
+      <div class="hint">第一阶段不保存密码，只做验证码登录。本地演示模式会把验证码直接显示在上方状态里；正式上线时可将发送验证码接口接到短信或邮件服务。</div>
+    </div>
+    <div id="authUserPane" hidden>
+      <div id="authUserInfo" class="acct-info"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button id="authLogout">退出登录</button>
+        <button id="authExport">导出我的数据</button>
+        <button id="authDeleteData">删除个人数据</button>
+        <button id="authCancel" class="danger">注销账号</button>
+      </div>
+      <div class="hint" id="authActionStatus"></div>
+    </div>
+    <div class="im-note">隐私说明：登录仅用于保存你的小说历史、词表、生词本与阅读进度；不记录密码；管理员只查看聚合后的访问、阅读时长、生成次数等统计，不默认查看你的小说正文。注销账号会删除账号下的历史与学习数据，并将统计事件匿名化。</div>
+  </div>
+</div>
+<div class="import-overlay" id="adminOverlay">
+  <div class="import-panel" style="max-width:1120px">
+    <div class="import-head">
+      <h2>管理员数据后台 <span class="im-sub">仅聚合统计，不展示用户正文</span></h2>
+      <button class="ghost" id="btnAdminClose">关闭</button>
+    </div>
+    <div class="im-toolbar">
+      <span class="im-field">时间
+        <select id="adminRange">
+          <option value="today">今天</option>
+          <option value="7d">最近 7 天</option>
+          <option value="30d">最近 30 天</option>
+          <option value="custom">自定义</option>
+        </select>
+      </span>
+      <span class="im-field" id="adminCustomWrap" style="display:none">从 <input type="date" id="adminFrom"> 到 <input type="date" id="adminTo"></span>
+      <button class="primary mini" id="adminRefresh">刷新数据</button>
+      <span class="im-count" id="adminUpdated"></span>
+    </div>
+    <div id="adminStatus" class="hint"></div>
+    <div id="adminCards" class="admin-cards"></div>
+    <div id="adminCharts"></div>
+    <div id="adminBehavior"></div>
+  </div>
+</div>
 <div class="import-overlay" id="importOverlay">
   <div class="import-panel">
     <div class="import-head">
@@ -520,6 +647,7 @@ button.mini{padding:4px 9px;font-size:12px}
       localStorage.setItem(STORE_LEX, JSON.stringify(state.lexicon));
       localStorage.setItem(STORE_CH, String(state.chapter));
     } catch(e){}
+    cloudSyncDebounced();
   }
 
   function syncInputToLexicon(parsed){
@@ -590,6 +718,7 @@ button.mini{padding:4px 9px;font-size:12px}
       });
       var sum = $('quizSummary');
       if(sum) sum.textContent = '已完成 ' + done + ' / ' + total + ' 题，覆盖 ' + total + ' 个目标词。本章 ' + state.targetWords.length + ' 个词：已稳定 ' + st + ' 个，薄弱 ' + wk + ' 个。薄弱词会在下一章优先出现，点上方「下一章词表 →」安排。';
+      markChapterQuizCompleted();
     }
   }
 
@@ -684,6 +813,7 @@ button.mini{padding:4px 9px;font-size:12px}
     state.quizQuestions = qs;
     state.quizCovered = qs.length;
     if(!qs.length){ box.classList.remove('show'); box.innerHTML = ''; updateQcLine(); return; }
+    markChapterQuizShown(qs.length);
     var h = '<div class="quiz-head">本章复习小测 <span class="quiz-sub">' + qs.length + ' 题 · 覆盖 ' + qs.length + ' 个目标词 · 优先考点击过 / 答错过 / 标记不熟的词</span></div>';
     qs.forEach(function(q, i){
       h += '<div class="q" data-qi="' + i + '">';
@@ -717,6 +847,7 @@ button.mini{padding:4px 9px;font-size:12px}
       e.wrong = (e.wrong || 0) + 1;
       e.status = 'weak';
     }
+    e.lastQuizOk = !!ok;
     saveLexicon();
   }
 
@@ -851,13 +982,36 @@ button.mini{padding:4px 9px;font-size:12px}
     return { body: joinText(bodyArr), meta: meta };
   }
 
-  function importGeneratedText(raw){
+  function importGeneratedText(raw, opts){
     raw = String(raw || '').trim();
+    opts = opts || {};
     if(!raw){ toast('还没有内容，先把 AI 生成的小说复制进来'); return; }
     var parsed = parseGeneratedOutput(raw);
     var body = parsed.body || raw;
+    var isNew = opts.record !== false;
+    if(isNew){
+      state.currentStoryId = null;
+      state.currentChapterId = null;
+    } else if(opts.storyId){
+      state.currentStoryId = opts.storyId;
+      state.currentChapterId = opts.chapterId || null;
+    }
+    state.lastMeta = parsed.meta || null;
     $('storyInput').value = raw;
     renderStory(body, parsed.meta);
+    if(isNew){
+      recordNewHistory(raw, parsed);
+    } else {
+      updateCurrentChapter(function(ch){
+        if(state.quizQuestions && state.quizQuestions.length){
+          ch.quizShown = true;
+          if(!ch.quizCompleted) ch.quizPending = true;
+        }
+      });
+      saveLocalHistory();
+      ensureReadingSession();
+      renderContinueBox();
+    }
     toast('已解析标题、正文与本章单词表');
   }
 
@@ -1113,6 +1267,7 @@ button.mini{padding:4px 9px;font-size:12px}
     $('promptOut').style.display = 'block';
     $('promptOut').value = p;
     copyText(p);
+    apiEvent('external_copy', { words: state.targetWords.length });
   });
 
   function saveApi(){
@@ -1188,6 +1343,9 @@ button.mini{padding:4px 9px;font-size:12px}
   $('btnSample').addEventListener('click', function(){
     $('wordsInput').value = SAMPLE_WORDS.join('\n');
     renderWordsFromInput();
+    state.currentStoryId = null;
+    state.currentChapterId = null;
+    resetReadTracker();
     $('storyInput').value = SAMPLE_STORY;
     renderStory(SAMPLE_STORY);
     toast('已载入内置示例《雨夜便利店》');
@@ -1198,6 +1356,9 @@ button.mini{padding:4px 9px;font-size:12px}
     $('chips').innerHTML = '';
     state.lastStoryText = '';
     state.lastTitle = '';
+    state.currentStoryId = null;
+    state.currentChapterId = null;
+    resetReadTracker();
     $('storyMeta').textContent = '已清空。';
   });
 
@@ -1216,6 +1377,7 @@ button.mini{padding:4px 9px;font-size:12px}
     state.popWord = word;
     var le = state.lexicon[word];
     if(le){ le.clicks = (le.clicks || 0) + 1; saveLexicon(); }
+    apiEvent('word_click', { word: word });
     $('popUnsure').textContent = (le && le.notSure) ? '✓ 已标记不熟' : '标记不熟';
     var meaning = state.wordMap[word] || (state.lexicon[word] && state.lexicon[word].meaning) || '';
     $('popWord').textContent = word;
@@ -1271,6 +1433,7 @@ button.mini{padding:4px 9px;font-size:12px}
   }
   function saveNotebook(){
     try { localStorage.setItem(STORE_NB, JSON.stringify(state.notebook)); } catch(e){}
+    cloudSyncDebounced();
   }
   function isSaved(w){ return state.notebook.some(function(x){ return x.word === w; }); }
   function renderNotebook(){
@@ -1999,10 +2162,806 @@ button.mini{padding:4px 9px;font-size:12px}
     copyText(p, '质检重写提示词已复制，去发给 AI');
   });
 
+  // ================= 账号 / 历史 / 阅读时长 / 云同步 =================
+  var STORE_HISTORY = 'wn_history_v1';
+  var STORE_TOKEN = 'wn_token_v1';
+  var STORE_VISITOR = 'wn_visitor_v1';
+  state.authToken = '';
+  state.currentUser = null;
+  state.cloudAvailable = false;
+  state.history = [];
+  state.currentStoryId = null;
+  state.currentChapterId = null;
+  state.visitorId = '';
+
+  function uid(prefix){ return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function formatTime(iso){
+    if(!iso) return '—';
+    var d = new Date(iso); if(isNaN(d.getTime())) return String(iso).slice(0, 16);
+    try { return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+    catch(e){ return d.toISOString().slice(0, 16).replace('T', ' '); }
+  }
+  function localDayOf(d){ try { return new Date(d).toLocaleDateString('en-CA'); } catch(e){ return ''; } }
+  function getVisitorId(){
+    try {
+      var v = localStorage.getItem(STORE_VISITOR);
+      if(!v){ v = uid('v_'); localStorage.setItem(STORE_VISITOR, v); }
+      return v;
+    } catch(e){ return 'v_anon'; }
+  }
+  function loadLocalHistory(){
+    try { var arr = JSON.parse(localStorage.getItem(STORE_HISTORY) || '[]'); state.history = Array.isArray(arr) ? arr : []; }
+    catch(e){ state.history = []; }
+  }
+  function saveLocalHistory(){
+    try { localStorage.setItem(STORE_HISTORY, JSON.stringify(state.history)); } catch(e){}
+    cloudSyncDebounced();
+  }
+  function findHistoryStory(id){
+    for(var i = 0; i < state.history.length; i++){ if(state.history[i].id === id) return state.history[i]; }
+    return null;
+  }
+  function currentStory(){
+    if(!state.currentStoryId) return null;
+    return findHistoryStory(state.currentStoryId);
+  }
+  function currentChapter(){
+    var st = currentStory();
+    if(!st || !st.chapters) return null;
+    for(var i = 0; i < st.chapters.length; i++){ if(st.chapters[i].id === state.currentChapterId) return st.chapters[i]; }
+    return null;
+  }
+  function updateCurrentChapter(fn){
+    var ch = currentChapter();
+    if(!ch) return false;
+    fn(ch);
+    ch.lastReadAt = new Date().toISOString();
+    var st = currentStory();
+    if(st){ st.lastOpenedAt = ch.lastReadAt; st.updatedAt = ch.lastReadAt; }
+    saveLocalHistory();
+    return true;
+  }
+
+  function recordNewHistory(raw, parsed){
+    var now = new Date().toISOString();
+    var title = state.lastTitle || '未命名章节';
+    var storyId = uid('hist_');
+    var chapterId = storyId + '_c1';
+    state.currentStoryId = storyId;
+    state.currentChapterId = chapterId;
+    var wordCounts = {};
+    state.targetWords.forEach(function(w){ wordCounts[w] = countWord(state.lastStoryText, w); });
+    var hasQuiz = state.quizQuestions && state.quizQuestions.length > 0;
+    var chapter = {
+      id: chapterId, title: title, content: raw, createdAt: now, readProgress: 0, readPosition: 0, completedAt: null,
+      meta: parsed.meta || null, wordsText: $('wordsInput').value.trim(), words: state.targetWords.slice(), wordCounts: wordCounts,
+      quizShown: hasQuiz, quizPending: hasQuiz, quizCompleted: false, quizResult: null, lastReadAt: now
+    };
+    var story = {
+      id: storyId, title: title, genre: $('genre').value, createdAt: now, updatedAt: now, lastOpenedAt: now,
+      isFavorite: false, source: parsed.meta && parsed.meta.engine ? 'external-ai' : 'import', meta: parsed.meta || null,
+      currentChapterId: chapterId, chapters: [chapter]
+    };
+    state.history.unshift(story);
+    saveLocalHistory();
+    ensureReadingSession();
+    renderContinueBox();
+    scheduleCloudSync();
+    apiEvent('import_success', { title: title });
+    return story;
+  }
+
+  async function openHistoryStory(storyId){
+    var st = findHistoryStory(storyId);
+    if(!st && state.cloudAvailable && state.authToken){
+      try {
+        var j = await apiFetch('history/' + encodeURIComponent(storyId));
+        if(j && j.story){ applyCloudData({ stories: [j.story], wordProgress: [] }); st = findHistoryStory(storyId); }
+      } catch(e){}
+    }
+    if(!st){ toast('记录不存在或已被删除'); return; }
+    var ch = st.chapters && st.chapters[0];
+    if(!ch){ toast('该记录没有章节'); return; }
+    state.currentStoryId = st.id;
+    state.currentChapterId = ch.id;
+    if(st.genre){ var gsel = $('genre'); for(var i = 0; i < gsel.options.length; i++){ if(gsel.options[i].value === st.genre){ gsel.value = st.genre; break; } } }
+    if(ch.wordsText){
+      $('wordsInput').value = ch.wordsText;
+      try { localStorage.setItem(STORE_WORDS, ch.wordsText); } catch(e){}
+    } else if(ch.words && ch.words.length){
+      $('wordsInput').value = ch.words.map(function(w){
+        var e = state.lexicon[w];
+        return w + (e && e.meaning ? ' ' + e.meaning : (state.wordMap[w] ? ' ' + state.wordMap[w] : ''));
+      }).join('\n');
+      renderWordsFromInput();
+    } else { renderWordsFromInput(); }
+    importGeneratedText(ch.content, { record: false, storyId: st.id, chapterId: ch.id });
+    st.lastOpenedAt = new Date().toISOString();
+    saveLocalHistory();
+    var pos = Number(ch.readPosition) || 0;
+    setTimeout(function(){ try { window.scrollTo(0, pos); } catch(e){} }, 80);
+    closeHistoryOverlay();
+    toast('已打开：' + st.title);
+  }
+
+  function renderContinueBox(){
+    var box = $('continueBox');
+    if(!box) return;
+    var list = state.history.slice().sort(function(a, b){ return String(b.lastOpenedAt || b.updatedAt || '').localeCompare(String(a.lastOpenedAt || a.updatedAt || '')); });
+    if(!list.length){ box.hidden = true; box.innerHTML = ''; return; }
+    var st = list[0];
+    var ch = st.chapters && st.chapters[0];
+    if(!ch){ box.hidden = true; return; }
+    var prog = Math.round((Number(ch.readProgress) || 0) * 100);
+    prog = Math.max(0, Math.min(100, prog));
+    var pending = ch.quizShown && !ch.quizCompleted;
+    box.hidden = false;
+    box.innerHTML = '<div><div class="cb-title">继续阅读：' + escapeHtml(st.title) + '</div>' +
+      '<div class="cb-meta">' + escapeHtml(ch.title || '') + ' · 上次阅读 ' + escapeHtml(formatTime(st.lastOpenedAt || st.updatedAt)) + ' · 阅读进度 ' + prog + '%' +
+      (pending ? ' · <span style="color:#b0472a">有未完成的词汇测试</span>' : '') + '</div>' +
+      '<div class="cb-progress"><i style="width:' + prog + '%"></i></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="primary" data-open-story="' + escapeAttr(st.id) + '">继续上次阅读</button>' +
+      '<button data-open-history="1">全部历史</button></div>';
+  }
+
+  function markChapterQuizShown(total){
+    var isNewShow = false;
+    updateCurrentChapter(function(ch){
+      if(!ch.quizShown){ ch.quizShown = true; ch.quizPending = true; isNewShow = true; }
+      ch.quizTotal = total;
+    });
+    if(isNewShow) apiEvent('quiz_show', { total: total });
+    renderContinueBox();
+  }
+  function markChapterQuizCompleted(){
+    var total = (state.quizQuestions || []).length;
+    var done = Object.keys(state.quizAnswered || {}).length;
+    var correct = 0;
+    if(state.quizQuestions){
+      state.quizQuestions.forEach(function(q){ var e = state.lexicon[q.word]; if(e && e.lastQuizOk) correct++; });
+    }
+    updateCurrentChapter(function(ch){
+      ch.quizShown = true; ch.quizPending = false; ch.quizCompleted = true;
+      ch.quizResult = { total: total, answered: done, completedAt: new Date().toISOString() };
+    });
+    apiEvent('quiz_complete', { total: total, answered: done });
+    renderContinueBox();
+  }
+
+  // ---- 阅读进度（滚动）----
+  var readerScrollTimer = null;
+  function onReaderScroll(){
+    if(readerScrollTimer) return;
+    readerScrollTimer = setTimeout(function(){
+      readerScrollTimer = null;
+      if(!state.currentStoryId || !state.currentChapterId) return;
+      var anyOverlay = false;
+      ['importOverlay','historyOverlay','authOverlay','adminOverlay'].forEach(function(id){
+        var el = $(id); if(el && el.classList.contains('show')) anyOverlay = true;
+      });
+      if(anyOverlay) return;
+      var ch = currentChapter();
+      if(!ch) return;
+      var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var prog = Math.max(0, Math.min(1, window.scrollY / docH));
+      if(prog < 0.02) return;
+      ch.readProgress = Math.max(Number(ch.readProgress) || 0, prog);
+      ch.readPosition = window.scrollY;
+      if(prog >= 0.95 && !ch.completedAt) ch.completedAt = new Date().toISOString();
+      var st = currentStory();
+      if(st){ st.lastOpenedAt = new Date().toISOString(); st.updatedAt = st.lastOpenedAt; }
+      saveLocalHistory();
+      renderContinueBox();
+    }, 700);
+  }
+  window.addEventListener('scroll', onReaderScroll, { passive: true });
+
+  // ---- 有效阅读时长：前台 + 60 秒内有操作才累计，每 30 秒心跳 ----
+  var readTracker = { sessionId: null, storyId: null, chapterId: null, pending: 0, lastActivity: Date.now() };
+  function resetReadTracker(){
+    if(readTracker.sessionId) flushReadingHeartbeat(true);
+    readTracker.sessionId = null; readTracker.storyId = null; readTracker.chapterId = null; readTracker.pending = 0;
+  }
+  function ensureReadingSession(){
+    if(!state.currentStoryId || !state.currentChapterId) return;
+    if(readTracker.storyId === state.currentStoryId && readTracker.chapterId === state.currentChapterId && readTracker.sessionId){
+      readTracker.lastActivity = Date.now();
+      return;
+    }
+    if(readTracker.sessionId) flushReadingHeartbeat(true);
+    readTracker.sessionId = uid('rs_');
+    readTracker.storyId = state.currentStoryId;
+    readTracker.chapterId = state.currentChapterId;
+    readTracker.pending = 0;
+    readTracker.lastActivity = Date.now();
+  }
+  function flushReadingHeartbeat(ended){
+    if(!readTracker.sessionId) return;
+    var delta = readTracker.pending;
+    readTracker.pending = 0;
+    if(!state.cloudAvailable) return;
+    if(ended && delta === 0) delta = 0;
+    var ch = currentChapter();
+    var payload = {
+      sessionId: readTracker.sessionId, storyId: readTracker.storyId, chapterId: readTracker.chapterId,
+      deltaSeconds: delta, completed: !!(ch && ch.completedAt), ended: !!ended, visitorId: state.visitorId
+    };
+    var headers = { 'Content-Type': 'application/json' };
+    if(state.authToken) headers['Authorization'] = 'Bearer ' + state.authToken;
+    fetch('api/reading/heartbeat', { method: 'POST', headers: headers, body: JSON.stringify(payload), keepalive: true }).catch(function(){});
+  }
+  setInterval(function(){
+    if(document.visibilityState !== 'visible') return;
+    if(!state.currentStoryId || !readTracker.sessionId) return;
+    if(Date.now() - readTracker.lastActivity < 60000) readTracker.pending += 1;
+  }, 1000);
+  setInterval(function(){
+    if(readTracker.pending > 0 && document.visibilityState === 'visible') flushReadingHeartbeat(false);
+  }, 30000);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) flushReadingHeartbeat(false);
+    else { readTracker.lastActivity = Date.now(); }
+  });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function(ev){
+    window.addEventListener(ev, function(){ readTracker.lastActivity = Date.now(); }, { passive: true });
+  });
+  window.addEventListener('pagehide', function(){ flushReadingHeartbeat(true); });
+
+  // ---- 云端接口与同步 ----
+  function apiFetch(path, opts){
+    opts = opts || {};
+    var headers = opts.headers || {};
+    if(state.authToken) headers['Authorization'] = 'Bearer ' + state.authToken;
+    if(opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    var body = null;
+    if(opts.body !== undefined && opts.body !== null) body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
+    return fetch('api/' + String(path).replace(/^\/+/, ''), {
+      method: opts.method || 'GET', headers: headers, body: body, keepalive: !!opts.keepalive
+    }).then(function(r){
+      return r.text().then(function(t){
+        var j = null; try { j = JSON.parse(t); } catch(e){}
+        if(!r.ok){ var err = new Error((j && j.error) || ('HTTP ' + r.status)); err.status = r.status; throw err; }
+        return j || {};
+      });
+    });
+  }
+  function apiEvent(type, payload){
+    if(!state.cloudAvailable) return;
+    var headers = { 'Content-Type': 'application/json' };
+    if(state.authToken) headers['Authorization'] = 'Bearer ' + state.authToken;
+    fetch('api/events', { method: 'POST', headers: headers, body: JSON.stringify({ type: type, payload: payload || {}, visitorId: state.visitorId }), keepalive: true }).catch(function(){});
+  }
+  var cloudSyncTimer = null;
+  function cloudSyncDebounced(){
+    if(!state.cloudAvailable || !state.currentUser || !state.authToken) return;
+    if(cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(function(){ cloudSyncTimer = null; scheduleCloudSync(); }, 1500);
+  }
+  function scheduleCloudSync(){
+    if(!state.cloudAvailable || !state.currentUser || !state.authToken) return;
+    if(cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(function(){ cloudSyncTimer = null; cloudSyncPush(); }, 1500);
+  }
+  function buildSyncPayload(){
+    return {
+      stories: state.history.map(function(st){
+        return {
+          id: st.id, title: st.title, genre: st.genre, createdAt: st.createdAt, updatedAt: st.updatedAt,
+          lastOpenedAt: st.lastOpenedAt, isFavorite: !!st.isFavorite, source: st.source || '', meta: st.meta || null,
+          chapters: (st.chapters || []).map(function(ch){
+            return {
+              id: ch.id, title: ch.title, content: ch.content, createdAt: ch.createdAt,
+              readProgress: ch.readProgress || 0, readPosition: ch.readPosition || 0, completedAt: ch.completedAt || null,
+              meta: Object.assign({}, ch.meta || {}, {
+                wordsText: ch.wordsText || '', words: ch.words || [], wordCounts: ch.wordCounts || {},
+                quizShown: !!ch.quizShown, quizPending: !!ch.quizPending, quizCompleted: !!ch.quizCompleted, quizResult: ch.quizResult || null
+              })
+            };
+          })
+        };
+      }),
+      wordProgress: Object.keys(state.lexicon).map(function(w){
+        var e = state.lexicon[w];
+        return {
+          word: w, meaning: e.meaning || '', status: e.status || 'new', lookupCount: e.clicks || 0,
+          testCorrectCount: e.correct || 0, testWrongCount: e.wrong || 0, notSure: !!e.notSure,
+          seenCount: e.seen || 0, inNotebook: isSaved(w)
+        };
+      }),
+      wordSets: []
+    };
+  }
+  function cloudSyncPush(){
+    if(!state.cloudAvailable || !state.authToken) return Promise.resolve();
+    return apiFetch('sync/merge', { method: 'POST', body: buildSyncPayload() })
+      .catch(function(e){ if(e && e.status === 401) handleAuthExpired(); return null; });
+  }
+  function cloudStoryToLocal(cs){
+    return {
+      id: cs.id, title: cs.title || '未命名章节', genre: cs.genre || '现言甜宠', createdAt: cs.createdAt,
+      updatedAt: cs.updatedAt || cs.createdAt, lastOpenedAt: cs.lastOpenedAt || cs.updatedAt || cs.createdAt,
+      isFavorite: !!cs.isFavorite, source: cs.source || '', meta: cs.meta || null, currentChapterId: cs.chapters && cs.chapters[0] ? cs.chapters[0].id : null,
+      chapters: (cs.chapters || []).map(function(cch){
+        var m = cch.meta || {};
+        return {
+          id: cch.id, title: cch.title || cs.title, content: cch.content || '', createdAt: cch.createdAt || cs.createdAt,
+          readProgress: cch.readProgress || 0, readPosition: cch.readPosition || 0, completedAt: cch.completedAt || null, meta: m,
+          wordsText: m.wordsText || '', words: m.words || [], wordCounts: m.wordCounts || {},
+          quizShown: !!m.quizShown, quizPending: !!m.quizPending, quizCompleted: !!m.quizCompleted, quizResult: m.quizResult || null
+        };
+      })
+    };
+  }
+  function applyCloudData(data){
+    if(!data) return;
+    var cloudStories = Array.isArray(data.stories) ? data.stories.map(cloudStoryToLocal) : [];
+    cloudStories.forEach(function(cs){
+      var idx = -1;
+      for(var i = 0; i < state.history.length; i++){ if(state.history[i].id === cs.id){ idx = i; break; } }
+      if(idx < 0){ state.history.push(cs); return; }
+      var ls = state.history[idx];
+      if(!ls.chapters) ls.chapters = [];
+      cs.chapters.forEach(function(cch){
+        var li = -1;
+        for(var k = 0; k < ls.chapters.length; k++){ if(ls.chapters[k].id === cch.id){ li = k; break; } }
+        if(li < 0){ ls.chapters.push(cch); return; }
+        var lch = ls.chapters[li];
+        if((Number(cch.readProgress) || 0) > (Number(lch.readProgress) || 0)){ lch.readProgress = cch.readProgress; lch.readPosition = cch.readPosition; }
+        if(cch.completedAt) lch.completedAt = cch.completedAt;
+        if(!lch.quizCompleted && cch.quizCompleted){ lch.quizCompleted = true; lch.quizPending = false; lch.quizResult = cch.quizResult; }
+        if(!lch.quizShown && cch.quizShown){ lch.quizShown = true; lch.quizPending = cch.quizPending; }
+        if(!lch.wordsText && cch.wordsText) lch.wordsText = cch.wordsText;
+        if(!lch.content && cch.content) lch.content = cch.content;
+      });
+      if(cs.isFavorite) ls.isFavorite = true;
+      if(String(cs.lastOpenedAt) > String(ls.lastOpenedAt)) ls.lastOpenedAt = cs.lastOpenedAt;
+    });
+    (data.wordProgress || []).forEach(function(w){
+      if(!w || !w.word) return;
+      var e = state.lexicon[w.word];
+      if(!e){
+        state.lexicon[w.word] = { word: w.word, meaning: w.meaning || '', status: w.status || 'new', seen: w.seenCount || 0, clicks: w.lookupCount || 0, correct: w.testCorrectCount || 0, wrong: w.testWrongCount || 0, lastChapter: 0, notSure: !!w.notSure };
+      } else {
+        e.meaning = e.meaning || w.meaning || '';
+        e.seen = Math.max(e.seen || 0, w.seenCount || 0);
+        e.clicks = Math.max(e.clicks || 0, w.lookupCount || 0);
+        e.correct = Math.max(e.correct || 0, w.testCorrectCount || 0);
+        e.wrong = Math.max(e.wrong || 0, w.testWrongCount || 0);
+        if(w.notSure) e.notSure = true;
+        if(w.status && w.status !== 'new' && (!e.status || e.status === 'new')) e.status = w.status;
+      }
+      if(w.inNotebook && !isSaved(w.word)){ state.notebook.push({ word: w.word, meaning: w.meaning || '' }); }
+    });
+    try { saveLexicon(); saveNotebook(); } catch(e){}
+    renderNotebook();
+    saveLocalHistory();
+    renderContinueBox();
+  }
+
+  // ================= 账号与登录 UI =================
+  function saveAuthToken(t){
+    state.authToken = t || '';
+    try { if(t) localStorage.setItem(STORE_TOKEN, t); else localStorage.removeItem(STORE_TOKEN); } catch(e){}
+  }
+  function handleAuthExpired(){
+    saveAuthToken('');
+    state.currentUser = null;
+    updateAccountUI();
+    toast('登录已过期，请重新登录');
+  }
+  function updateAccountUI(){
+    var btn = $('btnAccount');
+    if(btn) btn.textContent = state.currentUser ? ('👤 ' + (state.currentUser.nickname || state.currentUser.loginId || '已登录')) : '登录 / 游客';
+    var adminBtn = $('btnAdmin');
+    if(adminBtn) adminBtn.hidden = !(state.currentUser && state.currentUser.role === 'admin');
+    renderAuthPane();
+  }
+  function renderAuthPane(){
+    var loginPane = $('authLoginPane'), userPane = $('authUserPane');
+    if(!loginPane || !userPane) return;
+    if(state.currentUser){
+      loginPane.hidden = true; userPane.hidden = false;
+      var u = state.currentUser;
+      $('authUserInfo').innerHTML =
+        '<div><b>昵称：</b>' + escapeHtml(u.nickname || '—') + '</div>' +
+        '<div><b>登录标识：</b>' + escapeHtml(u.loginId || '—') + '</div>' +
+        '<div><b>登录方式：</b>' + (u.loginType === 'phone' ? '手机号验证码' : '邮箱验证码') + '</div>' +
+        '<div><b>角色：</b>' + (u.role === 'admin' ? '管理员' : '普通用户') + '</div>' +
+        '<div><b>注册时间：</b>' + escapeHtml(formatTime(u.createdAt)) + '</div>' +
+        (state.cloudAvailable ? '<div style="color:#1f6f5c">云端同步已连接</div>' : '<div style="color:#b0472a">云端服务未连接</div>');
+    } else {
+      loginPane.hidden = false; userPane.hidden = true;
+    }
+  }
+  function openAuthOverlay(){
+    $('authOverlay').classList.add('show');
+    var st = $('authStatus');
+    st.textContent = state.cloudAvailable ? '' : '当前页面没有连接云端后端（静态版）。登录、同步与管理后台需要运行 node server.mjs 后访问该服务；游客本地记录仍可使用。';
+    $('authActionStatus').textContent = '';
+    renderAuthPane();
+  }
+  function refreshUser(){
+    if(!state.cloudAvailable || !state.authToken){ state.currentUser = null; updateAccountUI(); return Promise.resolve(); }
+    return apiFetch('auth/me').then(function(j){
+      if(j && j.ok && j.user) state.currentUser = j.user; else { saveAuthToken(''); state.currentUser = null; }
+      updateAccountUI();
+      if(state.currentUser) scheduleCloudSync();
+    }).catch(function(e){
+      if(e && e.status === 401){ saveAuthToken(''); state.currentUser = null; }
+      updateAccountUI();
+    });
+  }
+  function bootCloud(){
+    if(!state.cloudAvailable){ state.currentUser = null; updateAccountUI(); return; }
+    state.visitorId = state.visitorId || getVisitorId();
+    fetch('api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'visit', visitorId: state.visitorId }), keepalive: true }).catch(function(){});
+    if(state.authToken) refreshUser(); else updateAccountUI();
+  }
+  function authSendCode(){
+    var st = $('authStatus');
+    if(!state.cloudAvailable){ st.textContent = '云端服务未连接：请运行 node server.mjs 并访问对应地址（或部署后的后端地址）。'; return; }
+    var type = $('authType').value, target = $('authTarget').value.trim();
+    if(!target){ st.textContent = '请输入邮箱或手机号'; return; }
+    st.textContent = '正在生成验证码…';
+    fetch('api/auth/request-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target: target, type: type }) })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(x){
+        if(!x.ok || !x.j || !x.j.ok){ st.textContent = (x.j && x.j.error) || '发送失败'; return; }
+        st.textContent = '验证码已生成（本地演示模式）：' + (x.j.devCode || '') + '（10 分钟内有效；正式上线可接入短信/邮件服务）';
+      }).catch(function(e){ st.textContent = '发送失败：' + e.message; });
+  }
+  function authVerify(){
+    var st = $('authStatus');
+    if(!state.cloudAvailable){ st.textContent = '云端服务未连接（静态版）；请通过 node server.mjs 启动后访问。'; return; }
+    var type = $('authType').value, target = $('authTarget').value.trim(), code = $('authCode').value.trim();
+    if(!target || !code){ st.textContent = '请输入账号与 6 位验证码'; return; }
+    st.textContent = '正在登录…';
+    fetch('api/auth/verify-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target: target, code: code, type: type, visitorId: state.visitorId }) })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(x){
+        if(!x.ok || !x.j || !x.j.ok){ st.textContent = (x.j && x.j.error) || '登录失败'; return; }
+        saveAuthToken(x.j.token);
+        state.currentUser = x.j.user;
+        updateAccountUI();
+        st.textContent = '登录成功，正在合并本地数据到云端…';
+        apiEvent('login', { loginType: x.j.user.loginType });
+        return cloudSyncPush().then(function(){
+          return fetch('api/sync/pull', { headers: { 'Authorization': 'Bearer ' + state.authToken } }).then(function(r){ return r.json(); });
+        }).then(function(pull){
+          if(pull && pull.ok) applyCloudData(pull);
+          st.textContent = '登录成功，本地数据已合并到云端';
+          toast('登录成功，数据已合并');
+          setTimeout(function(){ $('authOverlay').classList.remove('show'); }, 600);
+        });
+      }).catch(function(e){ st.textContent = '登录失败：' + e.message; });
+  }
+  function downloadJson(name, obj){
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function clearLocalPersonalData(){
+    state.history = [];
+    state.lexicon = {};
+    state.notebook = [];
+    state.currentStoryId = null; state.currentChapterId = null;
+    try {
+      localStorage.removeItem(STORE_HISTORY);
+      localStorage.removeItem(STORE_LEX);
+      localStorage.removeItem(STORE_NB);
+      localStorage.removeItem(STORE_CH);
+    } catch(e){}
+    state.quizQuestions = []; state.quizAnswered = {}; state.quizCovered = 0;
+    if($('story')) $('story').innerHTML = '';
+    if($('chips')) $('chips').innerHTML = '';
+    if($('quiz')){ $('quiz').classList.remove('show'); $('quiz').innerHTML = ''; }
+    if($('qcLine')) $('qcLine').innerHTML = '';
+    renderGenMeta(null);
+    renderNotebook();
+    renderContinueBox();
+    renderHistoryList();
+    updateAccountUI();
+    if($('storyMeta')) $('storyMeta').textContent = '个人数据已清除。';
+  }
+  function exportMyData(){
+    var fileName = 'word-novel-data-' + Date.now() + '.json';
+    if(state.currentUser && state.cloudAvailable && state.authToken){
+      apiFetch('account/export').then(function(j){
+        downloadJson(fileName, j);
+        $('authActionStatus').textContent = '已导出个人数据 JSON';
+      }).catch(function(e){ $('authActionStatus').textContent = '导出失败：' + (e && e.message || e); });
+    } else {
+      downloadJson(fileName, { exportedAt: new Date().toISOString(), stories: state.history, lexicon: state.lexicon, notebook: state.notebook });
+      $('authActionStatus').textContent = '已导出本地数据 JSON';
+    }
+  }
+  function deleteMyPersonalData(){
+    var status = $('authActionStatus');
+    if(state.currentUser && state.cloudAvailable && state.authToken){
+      apiFetch('account/clear-data', { method: 'POST', body: {} }).then(function(){
+        clearLocalPersonalData();
+        status.textContent = '个人数据（小说历史、词表、生词本、阅读记录）已删除，账号保留';
+        toast('个人数据已删除');
+      }).catch(function(e){ status.textContent = '删除失败：' + (e && e.message || e); });
+    } else {
+      clearLocalPersonalData();
+      status.textContent = '本地数据已删除';
+      toast('本地数据已删除');
+    }
+  }
+  var cancelConfirmAt = 0;
+  function cancelMyAccount(){
+    var status = $('authActionStatus');
+    var btn = $('authCancel');
+    if(!state.currentUser){ status.textContent = '当前是游客模式，没有可注销的账号'; return; }
+    if(!state.cloudAvailable || !state.authToken){ status.textContent = '云端服务未连接，暂时无法注销账号'; return; }
+    var now = Date.now();
+    if(now - cancelConfirmAt > 5000){
+      cancelConfirmAt = now;
+      btn.textContent = '再次点击确认注销';
+      setTimeout(function(){ btn.textContent = '注销账号'; cancelConfirmAt = 0; }, 5000);
+      status.textContent = '注销会删除账号及其全部云端数据，且不可恢复；再次点击确认。';
+      return;
+    }
+    cancelConfirmAt = 0;
+    btn.textContent = '注销账号';
+    apiFetch('account/delete', { method: 'POST', body: {} }).then(function(){
+      saveAuthToken('');
+      state.currentUser = null;
+      clearLocalPersonalData();
+      status.textContent = '账号及数据已注销';
+      toast('账号已注销');
+    }).catch(function(e){ status.textContent = '注销失败：' + (e && e.message || e); });
+  }
+
+  // ================= 历史记录 UI =================
+  function closeHistoryOverlay(){ $('historyOverlay').classList.remove('show'); }
+  function openHistoryOverlay(){
+    $('historyOverlay').classList.add('show');
+    renderHistoryList();
+    if(state.cloudAvailable && state.authToken){
+      apiFetch('sync/pull').then(function(data){ if(data && data.ok){ applyCloudData(data); renderHistoryList(); } }).catch(function(){});
+    }
+  }
+  function renderHistoryList(){
+    var listEl = $('histList');
+    if(!listEl) return;
+    if(!state.history.length){
+      listEl.innerHTML = '<div class="empty">还没有历史记录。生成或导入一篇小说后会自动保存在这里；登录后可在多设备同步。</div>';
+      $('histHint').textContent = '';
+      return;
+    }
+    var search = ($('histSearch').value || '').trim().toLowerCase();
+    var genre = $('histGenre').value;
+    var range = $('histRange').value;
+    var sort = $('histSort').value;
+    var today = localDayOf(new Date());
+    var yesterday = localDayOf(new Date(Date.now() - 86400000));
+    var set7 = {}, set30 = {};
+    for(var i = 0; i < 7; i++) set7[localDayOf(new Date(Date.now() - i * 86400000))] = true;
+    for(var j = 0; j < 30; j++) set30[localDayOf(new Date(Date.now() - j * 86400000))] = true;
+    var list = state.history.filter(function(st){
+      if(search && String(st.title || '').toLowerCase().indexOf(search) === -1) return false;
+      if(genre && st.genre !== genre) return false;
+      if(range !== 'all'){
+        var d = localDayOf(st.lastOpenedAt || st.updatedAt || st.createdAt);
+        if(range === 'today' && d !== today) return false;
+        if(range === 'yesterday' && d !== yesterday) return false;
+        if(range === '7d' && !set7[d]) return false;
+        if(range === '30d' && !set30[d]) return false;
+        if(range === 'earlier' && set30[d]) return false;
+      }
+      return true;
+    });
+    list.sort(function(a, b){
+      if(sort === 'created') return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      return String(b.lastOpenedAt || b.updatedAt || '').localeCompare(String(a.lastOpenedAt || a.updatedAt || ''));
+    });
+    $('histHint').textContent = '共 ' + list.length + ' 条记录 · ' + (state.currentUser ? '已登录，云端同步' : '游客本地记录');
+    listEl.innerHTML = list.map(function(st){
+      var ch = st.chapters && st.chapters[0];
+      var prog = Math.round((ch ? Number(ch.readProgress) || 0 : 0) * 100);
+      var pending = ch && ch.quizShown && !ch.quizCompleted;
+      var words = ch && ch.wordCounts ? Object.keys(ch.wordCounts) : (ch && ch.words ? ch.words : []);
+      return '<div class="hist-card"><div style="flex:1;min-width:200px">' +
+        '<div class="hc-title">' + (st.isFavorite ? '★ ' : '') + escapeHtml(st.title || '未命名章节') + '</div>' +
+        '<div class="hc-meta"><span class="badge">' + escapeHtml(st.genre || '未标注') + '</span>' +
+        (ch ? escapeHtml(ch.title || '') + ' · 进度 ' + prog + '%' : '无章节') +
+        (ch && ch.completedAt ? ' · 已读完' : '') +
+        (pending ? ' · <span style="color:#b0472a">有未完成测试</span>' : '') + '<br>' +
+        '最近阅读：' + escapeHtml(formatTime(st.lastOpenedAt || st.updatedAt || st.createdAt)) +
+        ' · 创建：' + escapeHtml(formatTime(st.createdAt)) +
+        (words.length ? '<br>目标词：' + escapeHtml(words.slice(0, 8).join('、')) + (words.length > 8 ? ' …' : '') : '') +
+        '</div></div><div class="hist-actions">' +
+        '<button class="mini" data-hist-open="' + escapeAttr(st.id) + '">继续阅读</button>' +
+        '<button class="mini" data-hist-fav="' + escapeAttr(st.id) + '">' + (st.isFavorite ? '取消收藏' : '收藏') + '</button>' +
+        '<button class="mini" data-hist-del="' + escapeAttr(st.id) + '">删除</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  // ================= 管理员后台 UI =================
+  function formatDuration(sec){
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    if(sec < 60) return sec + ' 秒';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    if(m < 60) return m + ' 分 ' + (s ? s + ' 秒' : '');
+    var h = Math.floor(m / 60); m = m % 60;
+    return h + ' 小时 ' + m + ' 分';
+  }
+  function chartBars(title, labels, vals, unit, fmt){
+    var max = 1;
+    vals.forEach(function(v){ if(Number(v) > max) max = Number(v); });
+    var bars = '';
+    labels.forEach(function(d, i){
+      var v = Number(vals[i]) || 0;
+      var pct = Math.max(1, Math.round(v / max * 100));
+      var tip = d + '：' + (fmt ? fmt(v) : v) + (unit || '');
+      bars += '<div class="bar-wrap" title="' + escapeAttr(tip) + '"><div class="bar" style="height:' + pct + '%"></div><div class="bar-x">' + escapeHtml(String(d).slice(5)) + '</div></div>';
+    });
+    return '<div class="chart-box"><div class="chart-title">' + escapeHtml(title) + '（峰值 ' + (fmt ? fmt(max) : max) + unit + '）</div><div class="bars">' + bars + '</div></div>';
+  }
+  function renderAdminStats(data){
+    var c = data.cards || {};
+    var cards = [
+      ['访问用户数（去重）', c.uniqueVisitors != null ? c.uniqueVisitors : c.visits],
+      ['新增用户数', c.newUsers], ['活跃用户数', c.activeUsers], ['生成章节数', c.generatedChapters],
+      ['阅读章节数', c.readChapters], ['有效阅读总时长', formatDuration(c.activeSeconds)],
+      ['平均单次阅读时长', formatDuration(c.avgSessionSeconds)], ['章节完成率', (c.completionRate != null ? c.completionRate : 0) + '%'],
+      ['生词测试完成率', (c.testCompletionRate != null ? c.testCompletionRate : 0) + '%'], ['目标词点击次数', c.wordClicks],
+      ['生成失败次数', c.generateFails]
+    ];
+    $('adminCards').innerHTML = cards.map(function(x){
+      return '<div class="admin-card"><div class="ac-lab">' + escapeHtml(x[0]) + '</div><div class="ac-val">' + escapeHtml(String(x[1] == null ? 0 : x[1])) + '</div></div>';
+    }).join('');
+    var t = data.trends || [];
+    var labels = t.map(function(x){ return x.day; });
+    function vals(key){ return t.map(function(x){ return Number(x[key]) || 0; }); }
+    var charts = '';
+    charts += chartBars('每日访问人数', labels, vals('visits'), '');
+    charts += chartBars('每日新增用户', labels, vals('newUsers'), '');
+    charts += chartBars('每日生成章节', labels, vals('generated'), '');
+    charts += chartBars('每日阅读时长', labels, vals('readSeconds'), '', function(v){ return formatDuration(v); });
+    charts += chartBars('章节完成率趋势', labels, vals('completionRate'), '%');
+    var genres = data.genres || [];
+    var maxG = 1; genres.forEach(function(g){ if(g.count > maxG) maxG = g.count; });
+    var gHtml = genres.length ? genres.map(function(g){
+      var w = Math.round(g.count / maxG * 100);
+      return '<div class="beh-item"><div>' + escapeHtml(g.name) + ' <span class="im-count">' + g.count + ' 次</span></div><div style="height:6px;background:#efe6d7;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:' + w + '%;background:#c4552d"></i></div></div>';
+    }).join('') : '<div class="empty">暂无数据</div>';
+    charts += '<div class="chart-box"><div class="chart-title">题材使用占比</div><div class="beh-grid" style="grid-template-columns:1fr">' + gHtml + '</div></div>';
+    $('adminCharts').innerHTML = '<div class="admin-section"><h3>趋势图表</h3><div class="charts-grid">' + charts + '</div></div>';
+    var b = data.behavior || {};
+    var beh = '';
+    beh += '<div class="beh-item"><b>平均每人阅读章节数</b>：' + (b.avgChaptersPerUser != null ? b.avgChaptersPerUser : 0) + '</div>';
+    beh += '<div class="beh-item"><b>平均每章点击单词数</b>：' + (b.avgWordClicksPerChapter != null ? b.avgWordClicksPerChapter : 0) + '</div>';
+    beh += '<div class="beh-item"><b>回访用户占比（有 2 天以上活动）</b>：' + (b.nextDayReturnRate != null ? b.nextDayReturnRate : 0) + '%</div>';
+    var topWords = (b.topClickedWords || []).map(function(x){ return '<span class="chip">' + escapeHtml(x.word) + ' ×' + x.count + '</span>'; }).join(' ') || '<span class="empty">暂无</span>';
+    var chComp = (b.chapterCompletion || []).map(function(x){
+      return '<div class="beh-item">' + escapeHtml(x.title) + '：' + (x.completionRate != null ? x.completionRate : 0) + '%（' + x.completed + '/' + x.starts + '）</div>';
+    }).join('') || '<div class="empty">暂无章节完成数据</div>';
+    $('adminBehavior').innerHTML = '<div class="admin-section"><h3>匿名化行为统计</h3><div class="beh-grid">' +
+      '<div class="beh-item">' + beh + '<div style="margin-top:8px"><b>最常点击的词</b><div style="margin-top:4px">' + topWords + '</div></div></div>' +
+      '<div class="beh-item"><b>哪些章节最容易读完</b>' + chComp + '</div></div></div>';
+    $('adminUpdated').textContent = '更新于 ' + formatTime(data.generatedAt);
+  }
+  function loadAdminStats(){
+    if(!state.currentUser || state.currentUser.role !== 'admin'){ $('adminStatus').textContent = '仅管理员可查看'; return; }
+    if(!state.cloudAvailable){ $('adminStatus').textContent = '云端服务未连接（静态版）。请启动 node server.mjs 后访问该地址。'; return; }
+    var range = $('adminRange').value;
+    var qs = 'range=' + encodeURIComponent(range);
+    if(range === 'custom'){
+      var f = $('adminFrom').value, t = $('adminTo').value;
+      if(!f || !t){ $('adminStatus').textContent = '请选择起止日期'; return; }
+      qs += '&from=' + encodeURIComponent(f) + '&to=' + encodeURIComponent(t);
+    }
+    $('adminStatus').textContent = '正在加载统计…';
+    apiFetch('admin/stats?' + qs).then(function(j){
+      if(!j || !j.ok){ $('adminStatus').textContent = '加载失败'; return; }
+      $('adminStatus').textContent = '';
+      renderAdminStats(j);
+    }).catch(function(e){
+      $('adminStatus').textContent = '加载失败：' + (e && e.message || e);
+      if(e && e.status === 401) handleAuthExpired();
+    });
+  }
+  function openAdminOverlay(){
+    if(!state.currentUser || state.currentUser.role !== 'admin'){ toast('仅管理员可访问'); return; }
+    $('adminOverlay').classList.add('show');
+    loadAdminStats();
+  }
+
+  // ---- 事件绑定：账号 / 历史 / 继续阅读 / 管理后台 ----
+  $('btnAccount').addEventListener('click', openAuthOverlay);
+  $('btnAuthClose').addEventListener('click', function(){ $('authOverlay').classList.remove('show'); });
+  $('authOverlay').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('show'); });
+  $('authType').addEventListener('change', function(){ $('authTarget').placeholder = this.value === 'phone' ? '输入 11 位手机号' : '输入邮箱地址'; });
+  $('authSendCode').addEventListener('click', authSendCode);
+  $('authVerify').addEventListener('click', authVerify);
+  $('authLogout').addEventListener('click', function(){
+    apiFetch('auth/logout', { method: 'POST', body: {} }).catch(function(){});
+    saveAuthToken('');
+    state.currentUser = null;
+    updateAccountUI();
+    $('authActionStatus').textContent = '已退出登录（本地记录保留）';
+    toast('已退出登录');
+  });
+  $('authExport').addEventListener('click', exportMyData);
+  $('authDeleteData').addEventListener('click', deleteMyPersonalData);
+  $('authCancel').addEventListener('click', cancelMyAccount);
+
+  $('btnHistory').addEventListener('click', openHistoryOverlay);
+  $('btnHistoryClose').addEventListener('click', closeHistoryOverlay);
+  $('historyOverlay').addEventListener('click', function(e){ if(e.target === this) closeHistoryOverlay(); });
+  $('histSearch').addEventListener('input', renderHistoryList);
+  ['histGenre', 'histRange', 'histSort'].forEach(function(id){ $(id).addEventListener('change', renderHistoryList); });
+  $('histList').addEventListener('click', function(e){
+    var t = e.target;
+    var openBtn = t.closest ? t.closest('button[data-hist-open]') : null;
+    if(openBtn){ openHistoryStory(openBtn.getAttribute('data-hist-open')); return; }
+    var favBtn = t.closest ? t.closest('button[data-hist-fav]') : null;
+    if(favBtn){
+      var id = favBtn.getAttribute('data-hist-fav');
+      var st = findHistoryStory(id);
+      if(!st) return;
+      st.isFavorite = !st.isFavorite;
+      st.updatedAt = new Date().toISOString();
+      saveLocalHistory();
+      if(state.cloudAvailable && state.authToken) apiFetch('history/' + encodeURIComponent(id), { method: 'PATCH', body: { isFavorite: st.isFavorite } }).catch(function(){});
+      renderHistoryList();
+      renderContinueBox();
+      return;
+    }
+    var delBtn = t.closest ? t.closest('button[data-hist-del]') : null;
+    if(delBtn){
+      var did = delBtn.getAttribute('data-hist-del');
+      state.history = state.history.filter(function(x){ return x.id !== did; });
+      if(state.currentStoryId === did){
+        state.currentStoryId = null; state.currentChapterId = null;
+        resetReadTracker();
+        if($('story')) $('story').innerHTML = '';
+        if($('chips')) $('chips').innerHTML = '';
+        if($('quiz')){ $('quiz').classList.remove('show'); $('quiz').innerHTML = ''; }
+        if($('qcLine')) $('qcLine').innerHTML = '';
+        renderGenMeta(null);
+      }
+      saveLocalHistory();
+      if(state.cloudAvailable && state.authToken) apiFetch('history/' + encodeURIComponent(did), { method: 'DELETE' }).catch(function(){});
+      renderHistoryList();
+      renderContinueBox();
+      toast('已删除该条记录');
+    }
+  });
+  $('continueBox').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-open-story],[data-open-history]') : null;
+    if(!b) return;
+    if(b.hasAttribute('data-open-story')) openHistoryStory(b.getAttribute('data-open-story'));
+    else openHistoryOverlay();
+  });
+
+  $('btnAdmin').addEventListener('click', openAdminOverlay);
+  $('btnAdminClose').addEventListener('click', function(){ $('adminOverlay').classList.remove('show'); });
+  $('adminOverlay').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('show'); });
+  $('adminRange').addEventListener('change', function(){
+    $('adminCustomWrap').style.display = this.value === 'custom' ? 'inline-flex' : 'none';
+    loadAdminStats();
+  });
+  $('adminRefresh').addEventListener('click', loadAdminStats);
+
+
   function init(){
     loadNotebook();
     loadLexicon();
+    loadLocalHistory();
+    state.visitorId = getVisitorId();
+    try { state.authToken = localStorage.getItem(STORE_TOKEN) || ''; } catch(e){ state.authToken = ''; }
     renderNotebook();
+    renderContinueBox();
+    updateAccountUI();
     var saved = '';
     try { saved = localStorage.getItem(STORE_WORDS) || ''; } catch(e){}
     $('wordsInput').value = saved || SAMPLE_WORDS.join('\n');
@@ -2020,22 +2979,30 @@ button.mini{padding:4px 9px;font-size:12px}
     if(location.protocol.indexOf('http') === 0){
       fetch('api/status').then(function(r){ return r.json(); }).then(function(j){
         state.proxyReady = !!j.configured;
+        state.cloudAvailable = !!j.backend;
         var el = $('apiStatus');
         if(j.configured){
           el.textContent = '本地代理已就绪 · 模型 ' + j.model + '（接口地址留空，直接点上面的生成按钮即可）';
           el.style.color = '#1f6f5c';
+        } else if(j.backend){
+          el.textContent = '后端已连接（账号/历史/管理后台可用）；未配置 GPT API Key，可用提示词复制或填 API Key 后直接生成';
         } else {
-          el.textContent = '本地代理未配置 Key：把 config.example.json 复制为 config.json 并填入 apiKey，或设置 OPENAI_API_KEY 后重启 node server.mjs';
+          el.textContent = '当前是静态版（没有后端）：游客记录只保存在本机；登录/云端同步/管理后台需启动 node server.mjs 后访问';
         }
+        bootCloud();
       }).catch(function(){
         state.proxyReady = false;
+        state.cloudAvailable = false;
         var el = $('apiStatus');
         el.textContent = '当前是静态版（没有后端）：点「生成提示词并复制」给任意 AI，或在高级里填外部接口地址 + 自己的 Key 直连；不会消耗站长的额度';
+        updateAccountUI();
       });
     } else {
       state.proxyReady = false;
+      state.cloudAvailable = false;
       var el0 = $('apiStatus');
       if(el0) el0.textContent = '本页以本地文件方式打开：可复制提示词给 AI，或在高级里填外部接口地址 + 自己的 Key 直连';
+      updateAccountUI();
     }
     window.addEventListener('resize', closePop);
     window.addEventListener('scroll', closePop, true);
