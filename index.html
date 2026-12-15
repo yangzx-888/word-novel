@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf7ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>单词小说机 · 把英语单词写进小说里</title>
 <style>
 :root{--paper:#fbf7ee;--ink:#2a2420;--muted:#8a7f74;--line:#e6dccb;--accent:#c4552d;--accent2:#1f6f5c;--card:#fffdf8;}
@@ -129,6 +132,7 @@ button.mini{padding:4px 9px;font-size:12px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a2420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:900px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.reader{padding:20px 18px}#story{font-size:17px}}
+@media (max-width:600px){header{padding:12px 14px;flex-wrap:wrap;gap:4px}header h1{font-size:18px}header .sub{font-size:12px}aside{padding:14px 12px}.reader{padding:16px 12px}#story{font-size:16px;line-height:1.95}#wordsInput{height:170px}.toolbar{gap:6px}.toolbar button{padding:8px 10px;font-size:12px}.import-overlay{padding:10px 6px}.import-panel{padding:14px 12px;border-radius:12px}.import-head h2{font-size:16px}.im-sub{display:block;margin:4px 0 0}.q-opts{grid-template-columns:1fr}.im-toolbar{font-size:12px}.im-toolbar .spacer{display:none}.im-toolbar .im-field,.im-toolbar .im-count{flex:1 1 100%}.im-table-wrap{max-height:46vh}table.im-table{font-size:12px}.cell-in{font-size:12px;padding:3px 4px}table.im-table th,table.im-table td{padding:5px 4px}.src-cell{max-width:64px;overflow:hidden;text-overflow:ellipsis}.pop{width:calc(100vw - 20px);max-width:300px}.gen-meta{padding:8px 12px}}
 </style>
 </head>
 <body>
