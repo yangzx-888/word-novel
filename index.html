@@ -121,6 +121,11 @@ button.mini{padding:4px 9px;font-size:12px}
 .meta-block .mt{white-space:pre-wrap;line-height:1.8;color:#3d342d}
 .qc-line{font-size:12px;color:#6b5f53;line-height:1.8;margin-top:8px;white-space:pre-wrap}
 .qc-line .warn{color:#b0472a}
+.quiz-gate{font-size:13px;line-height:1.8;border:1px solid #e3c9a8;background:#fdf6ea;border-radius:10px;padding:12px 14px}
+.q-fill-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.q-fill{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;background:#fff;color:var(--ink)}
+.q-fill.ok{border-color:#8cc2b4;background:#eef8f4}
+.q-fill.bad{border-color:#dcae9c;background:#fbf0ec}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a2420;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:900px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.reader{padding:20px 18px}#story{font-size:17px}}
@@ -308,6 +313,7 @@ button.mini{padding:4px 9px;font-size:12px}
   <div class="pbtns">
     <button id="popSpeak">🔊 朗读</button>
     <button id="popSave">加入生词本</button>
+    <button id="popUnsure">标记不熟</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -446,6 +452,7 @@ button.mini{padding:4px 9px;font-size:12px}
       saveLexicon();
     }
     state.lastStoryText = text;
+    state.lastMeta = meta || null;
     markWordsSeen(text);
     var lines = text.split(/\r?\n/);
     var title = '';
@@ -547,54 +554,152 @@ button.mini{padding:4px 9px;font-size:12px}
     return a;
   }
 
-  function buildAndRenderQuiz(text){
+  function quizPriority(w){
+    var e = state.lexicon[w] || {};
+    var score = 0;
+    if(e.wrong > 0) score += 12 + e.wrong;
+    if(e.notSure) score += 9;
+    if(e.clicks > 0) score += 2 + Math.min(6, e.clicks);
+    if(e.status === 'weak') score += 5;
+    if(e.seen <= 1) score += 1;
+    return score;
+  }
+
+  function quizGateFailed(qc){
+    return !!(qc.missing.length || qc.low.length || qc.variants.length || qc.noContext.length);
+  }
+
+  function finishQuizQuestion(qEl, qi, ok, q){
+    state.quizAnswered[qi] = true;
+    recordQuizResult(q.word, ok);
+    var fb = qEl.querySelector('.q-feedback');
+    if(fb){
+      fb.textContent = ok ? ('✓ 正确 · ' + q.word + (q.meaning ? '：' + q.meaning : '')) : ('✗ 正确答案：' + (q.kind === '情境选义' ? q.meaning : q.word));
+    }
+    var done = Object.keys(state.quizAnswered).length;
+    var total = state.quizQuestions.length;
+    if(done >= total){
+      var st = 0, wk = 0;
+      state.quizQuestions.forEach(function(x){
+        var en = state.lexicon[x.word];
+        if(en){ if(en.status === 'stable') st++; if(en.status === 'weak') wk++; }
+      });
+      var sum = $('quizSummary');
+      if(sum) sum.textContent = '已完成 ' + done + ' / ' + total + ' 题，覆盖 ' + total + ' 个目标词。本章 ' + state.targetWords.length + ' 个词：已稳定 ' + st + ' 个，薄弱 ' + wk + ' 个。薄弱词会在下一章优先出现，点上方「下一章词表 →」安排。';
+    }
+  }
+
+  function buildAndRenderQuiz(text, force){
     var box = $('quiz');
     state.quizQuestions = [];
     state.quizAnswered = {};
-    var words = state.targetWords.filter(function(w){ return state.wordMap[w] && countWord(text, w) > 0; });
-    if(!words.length){ box.classList.remove('show'); box.innerHTML = ''; return; }
-    var sentences = text.split(/(?<=[。！？…”])\s*/).map(function(s){ return s.replace(/\*\*/g, '').trim(); }).filter(Boolean);
-    var pool = shuffleArr(words.slice()).slice(0, 4);
-    var allMeanings = [];
-    Object.keys(state.wordMap).forEach(function(w){
-      if(state.wordMap[w] && allMeanings.indexOf(state.wordMap[w]) < 0) allMeanings.push(state.wordMap[w]);
+    state.quizCovered = 0;
+    var qc = checkStoryQuality(text);
+    var isSample = (text === SAMPLE_STORY);
+    if(quizGateFailed(qc) && !force && !isSample){
+      var reasons = [];
+      if(qc.missing.length) reasons.push('漏词 ' + qc.missing.length + ' 个');
+      if(qc.low.length) reasons.push('低频词 ' + qc.low.length + ' 个');
+      if(qc.variants.length) reasons.push('词形错误 ' + qc.variants.length + ' 个');
+      if(qc.noContext.length) reasons.push('缺上下文 ' + qc.noContext.length + ' 个');
+      box.innerHTML = '<div class="quiz-gate"><b>质检未通过，暂不进入测试</b><br>' +
+        '原因：' + escapeHtml(reasons.join('；')) + '。请先复制质检重写提示词，让 AI 只重写问题段落，再把修订结果导入并重新渲染。' +
+        '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="primary mini" id="quizGateCopy">复制质检重写提示词</button>' +
+        '<button class="mini" id="quizGateSkip">仍然开始测试</button></div></div>';
+      box.classList.add('show');
+      updateQcLine();
+      return;
+    }
+    var plain = String(text || '').replace(/\*\*/g, '');
+    var rawSents = plain.split(/(?<=[。！？…])\s*|\n+/);
+    var sentences = [];
+    rawSents.forEach(function(seg){
+      seg = seg.replace(/\s+/g, ' ').trim();
+      if(!seg) return;
+      if(/^[”’"」』]/.test(seg) && sentences.length){ sentences[sentences.length - 1] += seg; }
+      else sentences.push(seg);
     });
+    var available = state.targetWords.filter(function(w){ return countWord(text, w) > 0; });
+    if(!available.length){ box.classList.remove('show'); box.innerHTML = ''; updateQcLine(); return; }
+    var shuffled = shuffleArr(available.slice());
+    shuffled.sort(function(a, b){ return quizPriority(b) - quizPriority(a); });
+    var pool = shuffled.slice(0, Math.min(8, shuffled.length));
+    var allMeanings = [];
+    state.targetWords.forEach(function(w){
+      var m = state.wordMap[w];
+      if(m && allMeanings.indexOf(m) < 0) allMeanings.push(m);
+    });
+    var allWordsForOpts = state.targetWords.filter(function(w){ return !!w; });
+    function findSentence(w){
+      var re = new RegExp('\\b' + escapeReg(w) + '\\b', 'i');
+      for(var i = 0; i < sentences.length; i++){ if(re.test(sentences[i])) return sentences[i]; }
+      return '';
+    }
+    var kinds = ['meaning', 'recall', 'spell'];
+    function makeQuestion(w, idx){
+      var meaning = state.wordMap[w] || '';
+      var sent = findSentence(w);
+      if(!sent) return null;
+      var cloze = sent.replace(new RegExp('\\b' + escapeReg(w) + '\\b', 'gi'), '______');
+      var base = idx % 3;
+      var order = [kinds[base], kinds[(base + 1) % 3], kinds[(base + 2) % 3]];
+      for(var k = 0; k < order.length; k++){
+        var type = order[k];
+        if(type === 'meaning' && meaning && allMeanings.length >= 2){
+          var distract = shuffleArr(allMeanings.filter(function(m){ return m !== meaning; })).slice(0, 3);
+          var opts = shuffleArr([{ text: meaning, correct: true }].concat(distract.map(function(m){ return { text: m, correct: false }; })));
+          return { word: w, meaning: meaning, kind: '情境选义', sentence: sent, options: opts };
+        }
+        if(type === 'recall' && meaning && allWordsForOpts.length >= 2){
+          var others = shuffleArr(allWordsForOpts.filter(function(x){ return x !== w; })).slice(0, 3);
+          var wopts = shuffleArr([{ text: w, correct: true }].concat(others.map(function(x){ return { text: x, correct: false }; })));
+          return { word: w, meaning: meaning, kind: '中文线索回忆', sentence: '（' + meaning + '）' + cloze, options: wopts };
+        }
+        if(type === 'spell'){
+          var clue = meaning ? ('（' + meaning + '）') : '（根据句子补全单词）';
+          return { word: w, meaning: meaning, kind: '拼写填空', sentence: clue + cloze, options: null };
+        }
+      }
+      return null;
+    }
     var qs = [];
     pool.forEach(function(w, idx){
-      var meaning = state.wordMap[w];
-      var sent = '';
-      for(var i = 0; i < sentences.length; i++){
-        if(new RegExp('\\b' + escapeReg(w) + '\\b', 'i').test(sentences[i])){ sent = sentences[i]; break; }
-      }
-      if(!sent) return;
-      var useMeaningType = idx % 2 === 0 && allMeanings.length >= 2;
-      if(useMeaningType){
-        var distract = shuffleArr(allMeanings.filter(function(m){ return m !== meaning; })).slice(0, 3);
-        var opts = shuffleArr([{ text: meaning, correct: true }].concat(distract.map(function(m){ return { text: m, correct: false }; })));
-        qs.push({ word: w, meaning: meaning, kind: '情境选义', sentence: sent, options: opts });
-      } else {
-        var others = shuffleArr(state.targetWords.filter(function(x){ return x !== w && state.wordMap[x]; })).slice(0, 3);
-        var wopts = shuffleArr([{ text: w, correct: true }].concat(others.map(function(x){ return { text: x, correct: false }; })));
-        var cloze = sent.replace(new RegExp('\\b' + escapeReg(w) + '\\b', 'gi'), '______');
-        qs.push({ word: w, meaning: meaning, kind: '看义选词', sentence: '（' + meaning + '）' + cloze, options: wopts });
-      }
+      var q = makeQuestion(w, idx);
+      if(q) qs.push(q);
     });
+    if(qs.length < Math.min(8, shuffled.length)){
+      var usedW = {};
+      qs.forEach(function(q){ usedW[q.word] = true; });
+      var rest = shuffled.filter(function(w){ return !usedW[w]; });
+      for(var ri = 0; ri < rest.length && qs.length < 8; ri++){
+        var qq = makeQuestion(rest[ri], qs.length);
+        if(qq) qs.push(qq);
+      }
+    }
     state.quizQuestions = qs;
-    if(!qs.length){ box.classList.remove('show'); box.innerHTML = ''; return; }
-    var h = '<div class="quiz-head">本章小测 <span class="quiz-sub">' + qs.length + ' 题 · 约 1 分钟 · 答完自动记录薄弱词</span></div>';
+    state.quizCovered = qs.length;
+    if(!qs.length){ box.classList.remove('show'); box.innerHTML = ''; updateQcLine(); return; }
+    var h = '<div class="quiz-head">本章复习小测 <span class="quiz-sub">' + qs.length + ' 题 · 覆盖 ' + qs.length + ' 个目标词 · 优先考点击过 / 答错过 / 标记不熟的词</span></div>';
     qs.forEach(function(q, i){
       h += '<div class="q" data-qi="' + i + '">';
       h += '<div class="q-title">' + (i + 1) + ' / ' + qs.length + ' · ' + q.kind + '</div>';
       h += '<div class="q-sentence">' + escapeHtml(q.sentence) + '</div>';
-      h += '<div class="q-opts">';
-      q.options.forEach(function(o, oi){
-        h += '<button class="q-opt" data-opt="' + oi + '">' + escapeHtml(o.text) + '</button>';
-      });
-      h += '</div><div class="q-feedback"></div></div>';
+      if(q.options){
+        h += '<div class="q-opts">';
+        q.options.forEach(function(o, oi){
+          h += '<button class="q-opt" data-opt="' + oi + '">' + escapeHtml(o.text) + '</button>';
+        });
+        h += '</div>';
+      } else {
+        h += '<div class="q-fill-row"><input class="q-fill" data-qi="' + i + '" autocomplete="off" spellcheck="false" placeholder="输入英文单词"><button class="mini q-check" data-check="' + i + '">提交</button></div>';
+      }
+      h += '<div class="q-feedback"></div></div>';
     });
     h += '<div class="quiz-summary" id="quizSummary"></div>';
     box.innerHTML = h;
     box.classList.add('show');
+    updateQcLine();
   }
 
   function recordQuizResult(word, ok){
@@ -612,32 +717,53 @@ button.mini{padding:4px 9px;font-size:12px}
   }
 
   $('quiz').addEventListener('click', function(e){
-    var btn = e.target.closest ? e.target.closest('.q-opt') : null;
-    if(!btn) return;
-    var qEl = btn.closest('.q');
-    if(!qEl) return;
-    var qi = parseInt(qEl.getAttribute('data-qi'), 10);
-    var q = state.quizQuestions[qi];
-    if(!q || state.quizAnswered[qi]) return;
-    var oi = parseInt(btn.getAttribute('data-opt'), 10);
-    state.quizAnswered[qi] = true;
-    var ok = q.options[oi].correct;
-    recordQuizResult(q.word, ok);
-    var btns = qEl.querySelectorAll('.q-opt');
-    for(var i = 0; i < btns.length; i++){
-      btns[i].disabled = true;
-      if(btns[i].getAttribute('data-opt') === String(oi)) btns[i].classList.add(ok ? 'ok' : 'bad');
+    var t = e.target;
+    if(t && t.id === 'quizGateCopy'){
+      var p = buildQcPrompt();
+      if(p){ $('promptOut').style.display = 'block'; $('promptOut').value = p; copyText(p, '质检重写提示词已复制，去发给 AI'); }
+      return;
     }
-    qEl.querySelector('.q-feedback').textContent = ok ? ('✓ 正确 · ' + q.word + '：' + q.meaning) : ('✗ 正确答案：' + (q.kind === '情境选义' ? q.meaning : q.word));
-    var total = state.quizQuestions.length;
-    var done = Object.keys(state.quizAnswered).length;
-    if(done >= total){
-      var st = 0, wk = 0;
-      state.quizQuestions.forEach(function(x){
-        var en = state.lexicon[x.word];
-        if(en){ if(en.status === 'stable') st++; if(en.status === 'weak') wk++; }
-      });
-      $('quizSummary').textContent = '本章 ' + state.targetWords.length + ' 个词：已稳定 ' + st + ' 个，薄弱 ' + wk + ' 个。薄弱词会在下一章优先出现，点上方「下一章词表 →」安排。';
+    if(t && t.id === 'quizGateSkip'){ buildAndRenderQuiz(state.lastStoryText, true); return; }
+    var opt = t && t.closest ? t.closest('.q-opt') : null;
+    if(opt){
+      var qEl = opt.closest('.q');
+      if(!qEl) return;
+      var qi = parseInt(qEl.getAttribute('data-qi'), 10);
+      var q = state.quizQuestions[qi];
+      if(!q || state.quizAnswered[qi]) return;
+      var oi = parseInt(opt.getAttribute('data-opt'), 10);
+      var ok = q.options[oi].correct;
+      var btns = qEl.querySelectorAll('.q-opt');
+      for(var i = 0; i < btns.length; i++){
+        btns[i].disabled = true;
+        var isCor = q.options[parseInt(btns[i].getAttribute('data-opt'), 10)].correct;
+        if(isCor) btns[i].classList.add('ok');
+        if(i === oi && !ok) btns[i].classList.add('bad');
+      }
+      finishQuizQuestion(qEl, qi, ok, q);
+      return;
+    }
+    var chk = t && t.closest ? t.closest('.q-check') : null;
+    if(chk){
+      var qEl2 = chk.closest('.q');
+      if(!qEl2) return;
+      var qi2 = parseInt(chk.getAttribute('data-check'), 10);
+      var q2 = state.quizQuestions[qi2];
+      if(!q2 || state.quizAnswered[qi2]) return;
+      var inp = qEl2.querySelector('.q-fill');
+      var val = (inp ? inp.value : '').trim().toLowerCase();
+      var ok2 = val === String(q2.word).toLowerCase();
+      if(inp){ inp.disabled = true; inp.classList.add(ok2 ? 'ok' : 'bad'); }
+      chk.disabled = true;
+      finishQuizQuestion(qEl2, qi2, ok2, q2);
+    }
+  });
+  $('quiz').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('q-fill')){
+      e.preventDefault();
+      var qEl = e.target.closest('.q');
+      var btn = qEl ? qEl.querySelector('.q-check') : null;
+      if(btn) btn.click();
     }
   });
 
@@ -753,25 +879,74 @@ button.mini{padding:4px 9px;font-size:12px}
 
   function checkStoryQuality(text){
     var plain = String(text || '').replace(/\*\*/g, '');
-    var missing = [], low = [], occ = [];
+    var missing = [], low = [], variants = [], noContext = [], noInner = [], closeGap = [], occ = [];
     state.targetWords.forEach(function(w){
       var re = new RegExp('\\b' + escapeReg(w) + '\\b', 'gi');
-      var c = (plain.match(re) || []).length;
+      var matches = [], m;
+      while((m = re.exec(plain)) !== null){
+        matches.push({ s: m.index, e: re.lastIndex });
+        occ.push({ s: m.index, e: re.lastIndex });
+      }
+      var c = matches.length;
       if(c === 0) missing.push(w);
       else if(c < 2) low.push(w);
-      var m;
-      while((m = re.exec(plain)) !== null){ occ.push({ s: m.index, e: re.lastIndex }); }
+      var vre = new RegExp('\\b' + escapeReg(w) + '(?:s|es|ed|d|ing|ly|er|est)\\b', 'gi');
+      var vm = plain.match(vre);
+      if(vm && vm.length) variants.push(w + '→' + vm[0]);
+      var hasContext = false, hasInner = false;
+      matches.forEach(function(o){
+        var start = o.s, end = o.e;
+        while(start > 0 && !/[。！？!?\n]/.test(plain.charAt(start - 1))) start--;
+        while(end < plain.length && !/[。！？!?\n]/.test(plain.charAt(end))) end++;
+        var sentence = plain.slice(start, end);
+        var cn = (sentence.match(/[\u4e00-\u9fff]/g) || []).length;
+        if(cn >= 8) hasContext = true;
+        if(/[“”"「」『』]/.test(sentence) || /(?:想|觉得|心里|害怕|希望|决定|不敢|明白|以为|知道|相信|愿意|渴望|情绪|眼泪|心跳|后悔|担心|盼|念)/.test(sentence)) hasInner = true;
+      });
+      if(c > 0 && !hasContext) noContext.push(w);
+      if(c > 0 && !hasInner) noInner.push(w);
+      for(var i = 1; i < matches.length; i++){
+        var gap = plain.slice(matches[i - 1].e, matches[i].s);
+        var gapCn = (gap.match(/[\u4e00-\u9fff]/g) || []).length;
+        if(gapCn < 150 && closeGap.indexOf(w) === -1) closeGap.push(w);
+      }
     });
     occ.sort(function(a, b){ return a.s - b.s; });
     var tight = 0;
     for(var i = 1; i < occ.length; i++){
-      var gap = plain.slice(occ[i - 1].e, occ[i].s);
-      if(!/[。！？!?\n]/.test(gap)){
-        var compact = gap.replace(/[\s，,、；;：:""''“”‘’（）()—\-]/g, '');
+      var gap2 = plain.slice(occ[i - 1].e, occ[i].s);
+      if(!/[。！？!?\n]/.test(gap2)){
+        var compact = gap2.replace(/[\s，,、；;：:""''“”‘’（）()—\-]/g, '');
         if(compact.length < 4) tight++;
       }
     }
-    return { missing: missing, low: low, tight: tight };
+    return { missing: missing, low: low, variants: variants, noContext: noContext, noInner: noInner, closeGap: closeGap, tight: tight, total: state.targetWords.length };
+  }
+
+  function normalizeCnText(s){
+    return String(s || '').replace(/\*\*/g, '').replace(/[\s，,。．.！？!?；;：:"'"'"'“”‘’（）()\[\]【】《》—\-…·]/g, '');
+  }
+  function checkWordlistOriginal(body, wordlist){
+    if(!wordlist || !String(wordlist).trim()) return null;
+    var bodyNorm = normalizeCnText(body);
+    var lines = String(wordlist).split(/\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+    var checked = 0, bad = [];
+    lines.forEach(function(line){
+      var m = line.match(/^[\-\*\d\.\s]*([A-Za-z][A-Za-z'’\-]+)[^:：]*[:：]\s*(.*)$/);
+      if(!m) return;
+      var word = m[1], rest = m[2];
+      var sents = rest.split(/[。！？!?]/).map(function(s){ return s.trim(); }).filter(function(s){
+        return (s.match(/[\u4e00-\u9fff]/g) || []).length >= 4;
+      });
+      if(!sents.length) return;
+      checked++;
+      var allThere = sents.every(function(s){
+        var n = normalizeCnText(s);
+        return n && bodyNorm.indexOf(n) !== -1;
+      });
+      if(!allThere) bad.push(word);
+    });
+    return { checked: checked, bad: bad };
   }
 
   function updateQcLine(){
@@ -784,10 +959,21 @@ button.mini{padding:4px 9px;font-size:12px}
     var total = state.targetWords.length;
     var hit = total - qc.missing.length;
     var parts = ['本地质检：目标词出现 ' + hit + '/' + total];
-    if(qc.missing.length) parts.push('<span class="warn">未出现：' + escapeHtml(qc.missing.join('、')) + '</span>');
+    if(qc.missing.length) parts.push('<span class="warn">漏词：' + escapeHtml(qc.missing.join('、')) + '</span>');
     if(qc.low.length) parts.push('<span class="warn">仅出现 1 次：' + escapeHtml(qc.low.join('、')) + '</span>');
+    if(qc.variants.length) parts.push('<span class="warn">错误变形：' + escapeHtml(qc.variants.join('、')) + '</span>');
+    if(qc.noContext.length) parts.push('<span class="warn">缺上下文：' + escapeHtml(qc.noContext.join('、')) + '</span>');
+    if(qc.noInner.length) parts.push('<span class="warn">缺对话/心理：' + escapeHtml(qc.noInner.join('、')) + '</span>');
+    if(qc.closeGap.length) parts.push('<span class="warn">同词间隔过近：' + escapeHtml(qc.closeGap.join('、')) + '</span>');
     if(qc.tight > 0) parts.push('<span class="warn">疑似堆词 ' + qc.tight + ' 处</span>');
-    if(!qc.missing.length && !qc.low.length && qc.tight === 0) parts.push('<span style="color:#1f6f5c">全部通过（每词 ≥2 次，无相邻堆词）</span>');
+    var wl = checkWordlistOriginal(text, state.lastMeta && state.lastMeta.wordlist);
+    if(wl) parts.push(wl.bad.length ? ('<span class="warn">单词表原句对不上：' + escapeHtml(wl.bad.join('、')) + '</span>') : ('单词表原句校验通过（' + wl.checked + ' 个词）'));
+    if(typeof state.quizCovered === 'number' && state.quizCovered > 0){
+      if(total >= 8 && state.quizCovered < 8) parts.push('<span class="warn">复习题仅覆盖 ' + state.quizCovered + ' 个目标词（要求 ≥8）</span>');
+      else parts.push('复习题覆盖 ' + state.quizCovered + ' 个目标词');
+    }
+    var gate = qc.missing.length || qc.low.length || qc.variants.length || qc.noContext.length;
+    if(!gate) parts.push('<span style="color:#1f6f5c">核心质检通过（词频 ≥2、词形正确、有上下文）</span>');
     el.innerHTML = parts.join(' · ');
   }
 
@@ -804,17 +990,23 @@ button.mini{padding:4px 9px;font-size:12px}
     p.push(words);
     p.push('');
     p.push('【本地质检发现】');
-    if(qc.missing.length) p.push('- 未出现：' + qc.missing.join('、'));
-    if(qc.low.length) p.push('- 只出现 1 次：' + qc.low.join('、'));
+    if(qc.missing.length) p.push('- 未出现（漏词）：' + qc.missing.join('、'));
+    if(qc.low.length) p.push('- 只出现 1 次（需至少 2 次）：' + qc.low.join('、'));
+    if(qc.variants.length) p.push('- 出现错误变形：' + qc.variants.join('、'));
+    if(qc.noContext.length) p.push('- 缺少足够上下文/无法猜词：' + qc.noContext.join('、'));
+    if(qc.noInner.length) p.push('- 缺少对话或人物心理出现：' + qc.noInner.join('、'));
+    if(qc.closeGap.length) p.push('- 同词出现间隔过近（<150 中文字符）：' + qc.closeGap.join('、'));
     if(qc.tight) p.push('- 疑似相邻堆词：' + qc.tight + ' 处');
-    if(!qc.missing.length && !qc.low.length && !qc.tight) p.push('- 词频与间隔初步通过；请重点检查上下文是否能猜词、目标词是否服务剧情因果，以及剧情硬规则是否满足。');
+    if(!qc.missing.length && !qc.low.length && !qc.variants.length && !qc.noContext.length && !qc.tight) p.push('- 词频与间隔初步通过；请重点检查上下文是否能猜词、目标词是否服务剧情因果，以及剧情硬规则是否满足。');
     p.push('');
     p.push('【修订要求】');
-    p.push('1. 每个目标词在修订后的正文中至少出现 2 次、最多出现 4 次，词形不得改动；');
-    p.push('2. 只重写有问题的句子或段落，其余段落原样保留；');
-    p.push('3. 必须满足：开头三句内出现危机/秘密/误会/强烈欲望；主角有明确目标；至少一次阻碍；至少一次情绪或信息反转；结尾留下具体的新问题或危险；');
-    p.push('4. 目标词必须参与动作、对话、心理或因果；');
-    p.push('5. 输出格式：先输出「四、质检与重写」说明改了哪些段落，再输出「三、正文」为修订后的完整章节（目标词用 **双星号** 包裹），最后附「## 本章单词表」。');
+    p.push('1. 每个目标词在修订后的正文中至少出现 2 次、最多出现 4 次，拼写与词形必须与给定形式完全一致；');
+    p.push('2. 每个目标词至少有一次出现在对话或人物心理中；相邻目标词之间至少间隔 1 句，同一词两次出现尽量间隔 ≥150 中文字符；');
+    p.push('3. 只重写有问题的句子或段落，其余段落原样保留；');
+    p.push('4. 必须满足：开头三句内出现危机/秘密/误会/强烈欲望；主角有明确目标；至少一次阻碍；至少一次情绪或信息反转；结尾留下具体的新问题或危险；');
+    p.push('5. 目标词必须参与动作、对话、心理或因果，让读者能通过上下文猜出词义；');
+    p.push('6. 「本章单词表」列出的原句必须逐字来自修订后的正文；');
+    p.push('7. 输出格式：先输出「四、质检与重写」说明改了哪些段落，再输出「三、正文」为修订后的完整章节（目标词用 **双星号** 包裹），最后附「## 本章单词表」。');
     p.push('');
     p.push('【原章节】');
     p.push(state.lastStoryText);
@@ -1018,6 +1210,9 @@ button.mini{padding:4px 9px;font-size:12px}
 
   function openPop(word, anchor){
     state.popWord = word;
+    var le = state.lexicon[word];
+    if(le){ le.clicks = (le.clicks || 0) + 1; saveLexicon(); }
+    $('popUnsure').textContent = (le && le.notSure) ? '✓ 已标记不熟' : '标记不熟';
     var meaning = state.wordMap[word] || (state.lexicon[word] && state.lexicon[word].meaning) || '';
     $('popWord').textContent = word;
     $('popMeaning').textContent = meaning || '（词表里没写释义，可在左侧补上「word 中文」后重新渲染）';
@@ -1095,6 +1290,18 @@ button.mini{padding:4px 9px;font-size:12px}
     var idx = parseInt(btn.getAttribute('data-rm'), 10);
     state.notebook.splice(idx, 1);
     saveNotebook(); renderNotebook();
+  });
+
+  $('popUnsure').addEventListener('click', function(){
+    var w = state.popWord;
+    if(!w) return;
+    var le = state.lexicon[w];
+    if(!le){ le = state.lexicon[w] = { word: w, meaning: state.wordMap[w] || '', status: 'weak', seen: 0, clicks: 1, correct: 0, wrong: 0, lastChapter: 0 }; }
+    le.notSure = !le.notSure;
+    if(le.notSure) le.status = 'weak';
+    saveLexicon();
+    $('popUnsure').textContent = le.notSure ? '✓ 已标记不熟' : '标记不熟';
+    toast(le.notSure ? '已标记不熟，之后的小测会优先考它' : '已取消不熟标记');
   });
 
   $('popSave').addEventListener('click', function(){
